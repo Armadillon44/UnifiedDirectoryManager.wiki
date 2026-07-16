@@ -1,0 +1,67 @@
+# New-User Templates & Bulk Create
+
+## Templates
+
+Create / save / recall / edit / delete templates (the **Templates…** button or from within the New User
+wizard). A template stores:
+
+- a target **OU**, a **UPN suffix**, and a **country** (pick by friendly name; stores `co`, `c`, and
+  `countryCode` together),
+- **attribute defaults** with **tokens**, and
+- **groups** to add.
+
+### Tokens
+
+`{first} {last} {middle} {firstInitial} {lastInitial} {middleInitial} {initials} {sam} {upnSuffix}`
+
+Examples: `sAMAccountName = {firstInitial}{last}`, `userPrincipalName = {sam}@{upnSuffix}`.
+
+The **New User** wizard takes first/middle/last/initials, can **generate a passphrase** (3–4 mixed-case
+words joined by hyphens/underscores, ≥12 chars — readable yet meeting AD complexity), and previews the
+resolved attributes live before creating the account. The template editor and New User wizard are
+non-modal windows.
+
+Templates are JSON files in `%APPDATA%\UnifiedDirectoryManager\Templates` by default. Use **Import…/Export…**
+in the template editor to share a single template, or point the templates directory at a shared folder to
+share the whole set across a team.
+
+## Bulk Create Users
+
+**File ▸ Bulk Create Users…** (or the **Bulk Create…** toolbar button) provisions many users in one pass.
+Pick a batch **template** (it supplies target OU, UPN suffix, attribute/token defaults, and on-prem + cloud
+groups), then build the batch list two ways:
+
+- **Add user…** opens the **standard New User form** (in capture mode) so you configure each user with the
+  exact fields you'd use to create one — per-user OU, manager, proxies, on-prem + cloud groups, and a
+  per-user Temporary Access Pass. **Add to batch** validates and queues them (it doesn't create the account
+  yet; the password and Entra-sync sections are hidden — the batch handles both).
+- **Import CSV…** adds rows in bulk (columns below).
+
+The list is read-only; **double-click a row or click Edit** to reopen it in the New User form, or **✕** to
+remove it. Cloud (Entra) groups and a Temporary Access Pass are **per user**.
+
+### Phased run (scales for large batches)
+
+1. Create **every** user on-prem (a single failure never aborts the batch).
+2. If any row needs cloud (groups / a TAP), run **one** Entra Connect delta sync for the whole batch.
+3. Wait for the new users to appear in Entra ID (one settle, then a shared poll).
+4. Add each row's cloud groups and issue its Temporary Access Pass.
+
+### Passwords
+
+Each user gets a unique, human-readable **passphrase**. Users are **not** forced to change it at next
+logon. Passphrases (and any TAPs) are shown **once** in the **post-run report** — copy them, or
+**Export CSV…** (that export contains plaintext passwords, so it warns you; store it securely).
+Passphrases and TAPs are **never written to the log**. If the post-create sync fails, the on-prem accounts
+still exist and a **Retry cloud** button re-runs the sync/groups/TAP without recreating anyone.
+
+### CSV columns
+
+Header names, case-insensitive; unrecognized headers map to attributes by friendly name (e.g. `Title`,
+`Department`, `Office`):
+
+`First name`, `Middle name`, `Last name`, `Initials`, `Logon name (sAMAccountName)`,
+`User logon name (UPN)`, `Email`, `Manager` (sAMAccountName / UPN / DN, resolved best-effort),
+`Cloud groups` (`;`-separated names, resolved best-effort), `Issue TAP` (yes/true).
+
+Anything that can't be mapped or resolved is reported as an import warning rather than dropped.
