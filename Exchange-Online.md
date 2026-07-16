@@ -24,6 +24,12 @@ As **scenario steps** (see [Scenarios](Scenarios)):
 - **Remove members from cloud distribution lists / mail-enabled security groups** — memberships Graph can't
   modify — via `Remove-DistributionGroupMember`.
 
+At **user creation** *(new in 2.1.0)*: the unified group picker in templates / New User / Copy User / Bulk
+Create can add a new user to **Exchange distribution lists / mail-enabled security groups** via
+`Add-DistributionGroupMember`, applied post-sync alongside cloud groups. See
+[Templates & Bulk Create](Templates-and-Bulk-Create). (A brand-new user's Exchange recipient can lag the Entra
+sync, so this occasionally needs the **Retry cloud** step.)
+
 ## How it works
 
 ExOL actions run **out-of-process** in the machine's **PowerShell 7** using the

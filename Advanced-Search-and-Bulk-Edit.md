@@ -3,8 +3,25 @@
 ## Advanced search
 
 Build conditions by **friendly attribute name + operator** (equals / contains / starts-with / present / …),
-combine them with **ALL / ANY**, and choose a search scope — or drop to a **raw LDAP filter** when you need
-full control. Results land in the center list pane.
+combine them with **ALL / ANY**, choose a search scope, and optionally pick the OUs to search under — or drop
+to a **raw LDAP filter** when you need full control. A live **Effective filter** box shows the LDAP that will
+run. Results land in the center list pane.
+
+## Saved searches & LDAP queries
+
+*(New in 2.1.0.)* The **Saved search** bar at the top of the Advanced Search window saves the whole query —
+object type, conditions, match mode, scope, base OUs, **and any raw LDAP filter** — so common lookups are one
+click away:
+
+- **Save current as:** type a name and click **Save** (re-using a name overwrites, with a confirmation).
+- **Load** repopulates the builder from a saved search — review it, then click **Search** to run it (loading
+  never runs the query on its own).
+- **Delete** removes a saved search; **Export… / Import…** share one as a `.json` file (or point the folder
+  at a share for the whole team).
+
+Saved searches are JSON files under `%APPDATA%\UnifiedDirectoryManager\Searches`, so they persist across
+restarts. The first run seeds a few examples — including raw-LDAP ones like **Disabled users** and **Users
+with password set to never expire** — to show the feature.
 
 ## Bulk Edit
 

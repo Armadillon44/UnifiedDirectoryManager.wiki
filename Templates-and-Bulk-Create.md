@@ -10,6 +10,22 @@ wizard). A template stores:
 - **attribute defaults** with **tokens**, and
 - **groups** to add.
 
+### Groups — one unified picker
+
+*(New in 2.1.0.)* The template's group chooser (and the ad-hoc "Add groups…" pickers in New User / Copy User)
+is a **single bucket** that spans all three directories at once:
+
+- **On-prem AD** groups (added via LDAP at create time),
+- **Entra ID** security / Microsoft 365 groups (added via Microsoft Graph after the user syncs),
+- **Exchange Online distribution lists / mail-enabled security groups** (added via
+  `Add-DistributionGroupMember` after the user syncs — Graph can't modify these).
+
+Search once; the picker classifies each result and applies it through the right backend at creation. Because
+cloud and Exchange groups need the user to exist first, selecting any of them makes the post-create Entra
+Connect sync mandatory (same as before). Exchange recipient provisioning for a brand-new user can lag a little
+behind the Entra sync, so a distribution-group add may occasionally need the **Retry cloud** step. ExOL
+prerequisites apply to the Exchange groups — see [Exchange Online](Exchange-Online).
+
 ### Tokens
 
 `{first} {last} {middle} {firstInitial} {lastInitial} {middleInitial} {initials} {sam} {upnSuffix}`
