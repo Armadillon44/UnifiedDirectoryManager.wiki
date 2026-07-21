@@ -7,6 +7,20 @@ true `lDAPDisplayName` under the hood (`givenName`, `physicalDeliveryOfficeName`
 DN-valued attributes (manager, member-of, members, direct reports) resolve to **display names**, never
 raw DNs.
 
+## Organizational units (tree right-click)
+
+*(New in 2.1.1.)* Right-click a node in the directory tree for OU management:
+
+- **Create OU here…** — on a domain or OU node, creates a child OU. The dialog takes a **name**, an optional
+  **description**, and **Protect object from accidental deletion** (on by default, matching ADUC). The tree
+  refreshes and selects the new OU.
+- **Properties** — on an OU/container/domain node, shows the object's **name**, its DN in **both formats**
+  (LDAP distinguished name + canonical name), its **description** (editable), and the **accidental-deletion
+  protection** flag (editable). Save applies the description and protection changes together.
+- **Delete** — on an OU, a two-step guard (**Delete ▸ "Yes, I'm sure…"**) then a dialog that makes you type a
+  random confirmation string exactly before it will proceed. Deletes the OU and everything inside it. A
+  protected OU must have its protection cleared (in Properties) first.
+
 ## The object list (center pane)
 
 - **Filters:** Users / Computers / **Groups** / All, plus a quick-filter box and an optional sub-OU search.

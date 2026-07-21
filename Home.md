@@ -3,7 +3,8 @@
 A native Windows desktop tool for managing **Active Directory** and **Entra ID (Microsoft 365)** —
 a modern take on *Active Directory Users and Computers* (ADUC), plus new-user templates, advanced
 search with **saved searches / LDAP queries**, bulk edits, a **unified group picker** (on-prem + cloud +
-Exchange distribution) for user creation, cloud group management, and **Exchange Online** mailbox actions.
+Exchange distribution) for user creation, **OU management from the tree** (create / properties / delete),
+cloud group management, and **Exchange Online** mailbox actions.
 
 Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** for **win-x64** and
 **win-arm64** (Windows 10 / 11). No .NET install and no domain join required.
