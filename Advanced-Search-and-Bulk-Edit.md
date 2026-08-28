@@ -16,12 +16,33 @@ click away:
 - **Save current as:** type a name and click **Save** (re-using a name overwrites, with a confirmation).
 - **Load** repopulates the builder from a saved search — review it, then click **Search** to run it (loading
   never runs the query on its own).
-- **Delete** removes a saved search; **Export… / Import…** share one as a `.json` file (or point the folder
-  at a share for the whole team).
+- **Delete** removes a saved search.
+- **Pin** *(New in 2.3.0.)* pins the selected saved search to the **Favourites** at the top of the tree, so
+  it's one click away. Its label flips to **Unpin** once that search is pinned — one button, saying which way
+  it goes.
+- **Export… / Import…** share one as a `.json` file. Importing over an existing name asks first.
 
 Saved searches are JSON files under `%APPDATA%\UnifiedDirectoryManager\Searches`, so they persist across
-restarts. The first run seeds a few examples — including raw-LDAP ones like **Disabled users** and **Users
+restarts. That folder is **not configurable** — unlike the operation-log folder, there is no Settings option
+to point it at a share, so *Export…* / *Import…* is how a search moves between people. The first run seeds a few examples — including raw-LDAP ones like **Disabled users** and **Users
 with password set to never expire** — to show the feature.
+
+### Pinning a saved search
+
+The **Pin** button sits beside *Load* and *Delete*, and it behaves in two ways worth knowing before you go
+looking for it:
+
+- It's **disabled until you select a saved search** in the drop-down. There's nothing to pin until then, and
+  an enabled button that does nothing when it's pressed reads as broken.
+- It **isn't shown at all until you've connected to a domain**. Favourites are filed **per domain**, because
+  a distinguished name only means something in the domain it came from — so before a connection there is
+  nowhere to file the pin. A cloud-only session (signed in to Entra ID, no on-prem connection) has no Pin
+  button for the same reason.
+
+A pinned search stores only its **name**. The query is read back out of the search store at the moment you
+click the favourite, so **editing a saved search changes what its favourite does** — which is what you'd
+expect having just edited it. Delete the saved search and the favourite is marked unavailable rather than
+quietly running nothing. See [Navigation & Favourites](Navigation-and-Favourites).
 
 ## Bulk Edit
 

@@ -27,39 +27,164 @@ raw DNs.
 
 ### Create
 
-Right-click an OU (or the domain root) and choose **New Group here…**, or use **File ▸ New Group** and pick
-the OU with **Browse…**. The dialog takes:
+Right-click an OU, a container (groups are legal in `CN=Users` as well as in OUs) or the domain root and
+choose **New Group here…**, or use **File ▸ New Group…** and pick the OU with **Browse…**. The dialog takes:
 
 | Field | Notes |
 |---|---|
-| **Name** | The group's `cn`. |
+| **Group name** | The group's `cn`. |
 | **Logon name** (`sAMAccountName`) | Derived from the name as you type, and editable. Group logon names keep their case, spaces, and hyphens (so `IT-Admins` stays `IT-Admins`) rather than being flattened the way user logon names are. |
-| **Scope** | Global / Domain local / Universal. |
-| **Category** | Security / Distribution. |
+| **Group scope** | Global / Domain local / Universal. |
+| **Group type** | Security / Distribution. |
 | **Description** | Optional. |
-| **Managed by** | Optional; picked from the directory. |
 | **Members** | Optional initial members, added after the group exists. |
-| **Protect from accidental deletion** | Applies the same Everyone:Deny Delete ACE as the OU option. |
+| **Protect object from accidental deletion** | On by default. Applies the same Everyone:Deny Delete ACE as the OU option. |
 
-The group itself is created by the first write. The follow-up steps (*Managed by*, members, protection) are
+There is **no *Managed by* field on the create dialog** — set it afterwards from the group's **General** tab.
+
+The group itself is created by the first write. The follow-up steps (members, protection) are
 each a separate directory operation that can fail on its own — for example when *Create Child* is granted but
 *Write DACL* isn't — so a failure there is reported as a **warning naming the exact step**, not as a failed
-create. The group exists either way, and the message tells you what to fix.
+create. The group exists either way, and the message tells you what to fix. A member the group's scope
+forbids doesn't cost you the rest: the batch add is one atomic LDAP modify, so on failure it is retried one
+member at a time and the warning names only the ones that were refused.
 
 ### Modify
 
-The **General** tab exposes **Group scope** and **Group category** as dropdowns plus a ***Managed by***
+The **General** tab exposes **Group scope** and **Group type** as dropdowns plus a ***Managed by***
 picker. Changing **Global ↔ Domain local** directly is rejected up front with an explanation: Active
 Directory doesn't allow that conversion, and the group must go through Universal first. That check happens
 before the write rather than surfacing as a raw directory error.
 
+### Adding many members by pasting a list
+
+*(New in 2.3.0.)* **Paste a list…** sits beside **Add members…** on a group's **Members** tab. Paste the
+people you want — one per line, or straight out of an Outlook **To:** field — press **Resolve**, and review
+what every line found before anything is written. The window opens titled *Add members to "&lt;group&gt;" from
+a list*. The same button is on an Entra group's Members tab (see [Entra ID (Cloud)](Entra-ID-Cloud)) and in
+the distribution-group membership window (see [Exchange Online (ExOL)](Exchange-Online)).
+
+**What you paste never decides which directory is searched — the group does.** An on-prem AD group resolves
+every entry against **Active Directory**. Searching the wrong directory finds people who can't be added: a
+cloud-only user has no distinguished name to write into an on-prem group's membership.
+
+On the AD path the lookup is restricted to **user accounts** (`objectCategory=person` + `objectClass=user`),
+so a group or a contact pasted by name comes back as **Not found**. Nesting a group is still legal in AD —
+it just can't be done from this dialog. Add one with **Add members…**, whose picker searches users,
+computers and groups.
+
+#### What you can paste
+
+Formats can be mixed freely in one paste, and blank lines are skipped.
+
+| What you paste | Example | How it's read |
+|---|---|---|
+| **Address** — UPN or SMTP | `jane.doe@contoso.com` | Matched exactly against the user principal name, `mail` and the proxy addresses, so an old secondary address still finds its owner |
+| **Logon name** | `jdoe` | Matched exactly against `sAMAccountName` |
+| **Display name** | `Jane Doe` | Matched exactly against `displayName` |
+| **"Last, First"** | `Doe, Jane` | Flipped to `Jane Doe` before the lookup, because the directory stores the name the other way round and searching the pasted order finds nobody. The row still shows what you pasted |
+| **Outlook / Exchange form** | `Jane Doe <jane.doe@contoso.com>` | The address between the angle brackets is used. An empty pair — `Jane Doe <>` — keeps the name instead |
+| **Several people on one line** | `jane@x.com; bob@x.com` | A semicolon always separates. A comma separates only when the line holds more than one `@` **and** every comma-separated piece has one — so `Doe, Jane` stays one person |
+| **A bulleted or numbered list** | `- Jane Doe`, `1. Jane Doe` | The leading `•`, `-`, `*`, `–`, `1.` or `1)` is stripped |
+| **A spreadsheet column** | `"Doe, Jane"` | Tabs become spaces, one matched pair of surrounding quotes is removed, trailing `;` and `,` are trimmed, and runs of spaces collapse to one |
+
+Three rules about what happens to a paste before anything is looked up:
+
+- **Repeated lines are collapsed**, ignoring case and surrounding spaces. `Jane Doe` and `JANE DOE` are one
+  entry, and the status line reports *"{n} repeated line(s) collapsed"*.
+- **A line that cleans away to nothing is counted, not dropped** — a stray `;`, a bare `<>`, an empty quoted
+  cell. The status line reports *"{n} line(s) could not be read"*. A silently discarded line looks exactly
+  like a line that found nobody, and you would go hunting for a person who was never searched for.
+- **100 entries per paste.** That counts *entries*, not lines: one Outlook **To:** line holding twelve
+  recipients spends twelve of the hundred. Anything past the cap is **not looked up**, and the status line
+  says so — *"{n} entr(ies) beyond the 100 limit were not read"* — for the same reason.
+
+#### How a line settles itself
+
+Each entry is tried as an **exact identifier** first. Only when that finds nobody does it fall back to a name
+search — on the AD side, Active Directory's own **ambiguous name resolution**, which covers the common name,
+display name, first and last name, and the logon name.
+
+**A line settles itself only when an exact lookup returns exactly one person.** Both halves of that matter:
+
+- **A search hit never settles a line, even when it is the only hit.** It shows as *Close match — confirm*.
+  A search hit is a guess about a half-specified name, so it is offered as a suggestion and you accept it.
+- **An exact lookup that returns more than one person asks too.** Two people really do share a display name,
+  and taking the first is exactly how the wrong one gets added.
+
+The strictness is deliberate: there is no recycle bin for group membership, and the audit trail records the
+add as a deliberate act by you.
+
+**On the AD path, paste identifiers wherever you can.** The searches behind each entry are unbounded, so a
+common surname against a large domain can fill a row's drop-down with everyone who matches. An address or a
+logon name takes the exact rung and settles on one person.
+
+#### The review grid
+
+Four columns: **#** (the pasted line number — several rows can share one), **Pasted**, **Status**, and
+**Resolved to**. *Pasted* shows this row's own share of the line, before any cleaning: the whole line for a
+line naming one person, and just that recipient's text where one line held several. It sits next to
+*Resolved to* because the question is always *"is that the person I meant?"*, and you need both halves to
+answer it.
+
+| Status | What it means | Written? |
+|---|---|---|
+| **Ready** | Settled on one person who isn't already a member | Yes |
+| **Close match — confirm** | One search hit, offered as a suggestion — pick it in the drop-down to accept it | Only once you settle it |
+| **{n} matches — choose** | Several candidates — choose in the drop-down | Only once you settle it |
+| **Not found** | Nothing matched, exactly or by search | No |
+| **Already a member** | They are in the group already | No |
+| **This is the group itself** | A group can't be its own member | No |
+| **Same person as line {n}** | An earlier line already names them under different text (`jdoe` and `Jane Doe`) | No |
+
+An unsettled row shows a drop-down in **Resolved to** with nothing selected; it stays that way until you
+answer it. Choosing from that drop-down runs the same *already a member* and *group itself* checks that a
+self-settling row runs, so the drop-down is not a way around them.
+
+A candidate reads as *display name — logon name or address*, which is what tells two people of the same name
+apart. A candidate that is **not** a person also carries its type in brackets: a group in a list of people is
+nearly always a mistake, and a nested group is invisible in the membership afterwards. Read that suffix
+rather than expecting the tool to refuse it — a group is added like anyone else if you confirm it. (On the AD
+path only user accounts resolve at all, so it never appears there; on the Exchange path any recipient type
+can.) Hover a settled row's **Resolved to** cell to see the identity behind the label — the distinguished
+name, object id or SMTP address that will actually be written.
+
+#### What stops a commit
+
+- **Resolve** is disabled until there is something in the paste box, and while a resolve is running.
+- **Editing the paste box after resolving clears the grid** and says *"The list changed — press Resolve
+  again."* A grid left on screen with **Add these members** still armed is an invitation to write the
+  previous list.
+- **Add these members** is disabled until the list has been resolved, and again while it is being re-resolved.
+- **Pressing it with nothing settled does not close the window.** It says *"No rows are ready — resolve the
+  list, and choose a match for anything ambiguous."* Closing would make the editor report *0 added*, which
+  reads as a failure rather than as "you haven't chosen anybody yet".
+- Rows that are *Not found*, *Already a member*, *This is the group itself*, a duplicate, or still awaiting a
+  choice are **skipped**, and the same person is never added twice however many lines named them. The
+  footer under the grid says as much: *"Rows marked Not found, Already a member, or still awaiting a choice
+  are skipped."*
+- **Cancel** closes the window, but a resolve already in flight isn't stopped by it and runs to completion.
+
+The dialog itself **never writes**. It hands the settled people back to the **Members** tab, which shows
+**its own confirmation listing every person by name** before committing: adding 40 people to a group is not
+reversible in one action, so the last thing you see is the full list, not a number. The membership editor
+already owns the dedupe, the confirmation and the per-member report, and a second write path would be a
+second set of bugs.
+
+**It only adds, and only to one group.** Removing several members at once already works from the Members
+tab, and removal is the more destructive direction — it earns its own confirmation design rather than
+inheriting this one.
+
 ### Delete
 
 Select one **or many** groups and use **Edit ▸ Delete Selected…** or the row right-click. You get a
-confirmation listing exactly what will be removed, then a **type-to-confirm** phrase, matching the OU
-delete guard.
+confirmation listing exactly what will be removed. Deleting **more than one** object also makes you type the
+**number of objects** to confirm; deleting exactly one is a plain confirmation. This is a lighter guard than
+the OU delete, which makes you type a *random* string.
 
-**Before anything is deleted**, each group is written to a record in the operation-log folder
+When the selection contains a group, that same confirmation carries a checkbox — **Save a record of each
+group (attributes + members) before deleting** — **ticked by default**. Leave it ticked and, **before
+anything is deleted**, each group is written to a record in the operation-log folder
 (`%APPDATA%\UnifiedDirectoryManager\OperationLogs` by default, or wherever you've pointed it in Settings):
 
 - `group-<name>-<timestamp>.txt` — every populated attribute. DN-valued attributes (`memberOf`,
@@ -73,7 +198,11 @@ Two safeguards worth knowing about:
 - **An unconfirmed member list is stamped as such.** LDAP can't distinguish "this group has no members"
   from "you may not read this group's members" — the server omits the attribute in both cases. When the
   read can't be confirmed, both files carry an explicit warning instead of an authoritative-looking zero.
-- **A group whose record can't be written is skipped, not deleted.** The record has to exist first.
+- **A group whose record can't be written is skipped, not deleted.** The record has to exist first — and a
+  membership that couldn't be read at all, or that is known to be truncated, counts as a record that can't be
+  written, so the group survives rather than losing the list the record exists to preserve. (Untick the
+  checkbox and this safeguard is not in play: no record is written and nothing is skipped for the want of
+  one.)
 
 Large groups are read correctly: Active Directory returns at most ~1500 values per attribute read and
 renames the property (`member;range=0-1499`), so membership is walked range by range rather than silently
@@ -107,12 +236,37 @@ Dockable **Right (default)** or **Bottom** (toolbar toggle). Tabs adapt to the o
   (`mail` + proxy addresses), Attribute Editor. Header buttons: **Enable / Disable**, **Reset Password…**,
   **Unlock**. The Account tab shows a read-only **Lockout status** and an **Account expiration** control
   (a "Never expires" checkbox + date/time picker; writes the `accountExpires` FILETIME).
-- **Groups:** General (including **Group scope**, **Group category**, and a ***Managed by*** picker),
+- **Groups:** General (including **Group scope**, **Group type**, and a ***Managed by*** picker),
   **Members** (view all members; **Add members…** via a picker that searches users, computers, and groups,
-  or **Remove selected**), Member Of, Attribute Editor.
+  **Paste a list…**, or **Remove selected**), Member Of, Attribute Editor.
 - **Computers:** General, Member Of, Attribute Editor.
 
 **Every write is confirmed with a friendly-name diff** before committing.
+
+### Opening a member
+
+*(New in 2.3.0.)* **Double-click a member** on a group's **Members** tab to open that member's own
+properties. The list carries the reminder as a tooltip: *"Double-click a member to open it."*
+
+**It opens a separate window; it does not replace the pane behind it.** The window is non-modal, so the
+group you were working on stays exactly where it was, several members can be open at once, and the main
+window stays usable. Losing the group in order to look at one of its members is precisely what this avoids.
+
+The window is titled *&lt;name&gt; — Properties* and hosts the **same edit pane** the main window shows, so an
+object opened in a window and one opened in the pane can't drift apart. It gets its own copy of the editor
+state, so the window and the main pane can't fight over one object's pending edits. A group opened this way
+has its own **Members** tab, and the same double-click there opens a further window.
+
+Only a **row** counts. Double-clicking a column header, or the empty space below the last row, does nothing
+rather than opening whatever happened to still be selected.
+
+Opening a member costs **one directory read**, to establish what kind of object it is — the edit pane picks
+its field layout from the type, and the members list holds only a name and a DN. That list derives each name
+from its DN deliberately: resolving every member means a directory bind each, thousands of them on a large
+group, so the type is read for the one member you open instead of for all of them up front. If that read
+fails, nothing opens and you get *"Could not open that member: …"*.
+
+The gesture is wired to **Members** only. **Member Of** does not respond to it.
 
 ### Attribute Editor
 

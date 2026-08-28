@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
+- [Navigation & Favourites](Navigation-and-Favourites)
 - [Users, Computers & Groups](Users-Computers-and-Groups)
 - [Templates & Bulk Create](Templates-and-Bulk-Create)
 - [Advanced Search & Bulk Edit](Advanced-Search-and-Bulk-Edit)
