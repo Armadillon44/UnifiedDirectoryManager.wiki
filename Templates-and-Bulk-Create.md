@@ -41,6 +41,24 @@ Templates are JSON files in `%APPDATA%\UnifiedDirectoryManager\Templates` by def
 in the template editor to share a single template, or point the templates directory at a shared folder to
 share the whole set across a team.
 
+### What a template will not carry
+
+A template stores defaults applied to **everyone** created from it, so the per-user identity attributes are
+never captured at all: they don't appear as rows in the **Save as template…** list, so there is nothing to
+untick. Excluded are logon name, UPN, email, **email alias**, display name, first/last/middle name, initials,
+proxy addresses — and, *(new in 2.3.1)*, **Employee ID**.
+
+Three of those are written back as token patterns when the template is saved, so it is usable as it stands:
+`sAMAccountName = {first}.{last}`, `displayName = {first} {last}`, and — only when a UPN suffix could be
+derived from the source user's UPN — `userPrincipalName = {sam}@` plus that suffix. The rest are not
+re-derived: the New User wizard asks for first/middle/last/initials directly, and email, alias and proxy
+addresses are yours to set per user.
+
+Employee ID is excluded for a reason of its own: **nothing can derive it**, and captured attribute rows are
+**ticked by default**, so a copied employee ID would have been handed silently to every future hire made from
+that template. Enter it per user on the **New User** wizard or **Copy user…** instead — both have an
+**Employee ID** field.
+
 ## Bulk Create Users
 
 **File ▸ Bulk Create Users…** (or the **Bulk Create…** toolbar button) provisions many users in one pass.

@@ -166,6 +166,26 @@ specific Exchange error per group. Common causes: the group is **on-prem-synced*
 not in the cloud), EXO isn't connected/consented, or the identity couldn't be resolved. The log still records
 which groups **were** removed, with the SMTP needed to re-add them.
 
+## Favourites
+
+**`0000208F: NameErr: DSID-…, problem 2006 (BAD_NAME) … best match of: 'fav:root'` in the status bar, and
+pinned favourites disappear when the row is collapsed and re-expanded.**
+A 2.3.0 bug, fixed in **2.3.1** ([issue #8](../../issues/8)). Favourites only arrived in 2.3.0, so no earlier
+version is affected. The Favourites row carries a synthetic internal name (`fav:root`), and the tree asked a
+domain controller to enumerate it as though it were a container. The row's children were cleared before that
+call failed, so the pins went with them and stayed gone until something rebuilt the row — pinning, unpinning
+or reordering a favourite, or restarting the app.
+
+Nothing was damaged: the pins live in `%APPDATA%\UnifiedDirectoryManager\settings.json` and the objects they
+point at were never touched. Upgrade to 2.3.1; in the meantime, pin or unpin anything to redraw the row.
+**Reconnecting is not the workaround** — it rebuilds the tree from scratch and the Favourites row is not put
+back until the app restarts.
+
+**A folder in the tree went empty after a refresh.**
+Also fixed in 2.3.1. A failed child load used to clear the folder first, so a transient domain-controller
+error read as "this OU is empty now". Children are now swapped in only when the load succeeds, and a folder
+whose first load fails keeps showing **Loading…** rather than claiming to be empty.
+
 ## Cloud (Entra) groups
 
 **"Remove selected" says *"Select one or more … to remove"*.**

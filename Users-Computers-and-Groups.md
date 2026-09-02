@@ -285,6 +285,35 @@ Select one or more objects and use **Edit ▸ Add Selected to Groups…** (or th
 multiple groups and add every selected object to all of them in one confirmed batch, with a per-object
 result report.
 
+## Employee ID
+
+*(New in 2.3.1.)* **Employee ID** (`employeeID`) can be set while the account is being created, on both the
+**New User** wizard and **Copy user…**. Before that it could only be set after the account existed — on the
+edit pane's **Organization** tab, in the **Attribute Editor**, or through **Bulk Edit**.
+
+**A blank box writes nothing** — the attribute is left absent rather than written as an empty string.
+
+On the **New User** wizard a template *can* carry an `employeeID` default — which is why the field is a
+per-user box rather than a template setting: an employee ID comes from HR, and no token pattern derives one.
+What you type wins over that default, and a blank box falls back to it rather than clearing it. **Copy
+user…** has no such fallback: the template chosen there supplies the naming patterns and the UPN suffix
+(logon name, display name, UPN, email) and nothing else, so the box is the only source of an employee ID on
+that form.
+
+**Copy user… never inherits it.** An employee ID identifies a person, so copying one would hand two people
+the same identifier. The field is on the copy form, blank, waiting for the new user's own — everything else
+the copy form carries over (street, city, state, postal code, office, job title, department,
+country/region, manager, and group memberships) is still copied from the source.
+
+**Save as template… leaves it out too**, and for a sharper reason. A template applies to everyone created
+from it, and its captured attribute rows are ticked by default, so an employee ID picked up from the source
+user would be handed silently to every future hire made from that template.
+
+Bulk Create has accepted it per row all along: any CSV header that resolves to a known attribute — by
+friendly name or by raw `lDAPDisplayName` — is applied, so an `Employee ID` column works without anything
+further. Its **Add user…** form takes one as well, and reopening a row to edit it keeps both that and any
+other attribute the CSV set, such as Job title and Department, which the form itself has no box for.
+
 ## Country picker
 
 The Address tab's searchable country dropdown (full ISO 3166-1 list) sets `co` (name), `c` (two-letter
