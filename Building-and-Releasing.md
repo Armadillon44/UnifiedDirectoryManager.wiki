@@ -15,7 +15,8 @@ app/
   build/publish.ps1                self-contained single-file publish for both architectures
   build/build-installer.ps1        optional MSI build (WiX v5)
   build/installer/                 Product.wxs + notice.rtf, the WiX sources
-  build/test-*.ps1                 the six test suites (below)
+  build/test-*.ps1                 the ten test suites (below)
+  test/UnifiedDirectoryManager.TestSupport/   test doubles; builds into debug\ alongside the app
   global.json                      the SDK pin
   nuget.config
   UnifiedDirectoryManager.sln
@@ -52,9 +53,22 @@ unaffected by that redirect.
   overwrite** `debug\UnifiedDirectoryManager.dll` / `.exe` — you'd keep running the old code. **Close the
   app before building for deploy**, then verify the deployed binary is fresh.
 
+## Continuous integration
+
+[`.github/workflows/build-and-test.yml`](../blob/master/.github/workflows/build-and-test.yml) builds the app
+and runs **every suite** on each push and pull request, on `windows-latest`. It also fails the build on any
+compiler warning (`-warnaserror`) and on any vulnerable NuGet package.
+
+It exists because the suites are scripts somebody has to remember to run, and every defect this project has
+shipped and later fixed was a *silent* one — an operation that reported success without doing the work.
+That is precisely the class a forgotten suite fails to catch.
+
+Windows is not a preference here: the app targets `net10.0-windows`, and four suites render real WPF windows
+off-screen.
+
 ## Test suites
 
-Six PowerShell suites live in `app/build/`. They are plain `pwsh` scripts, not a test framework: each prints
+Ten PowerShell suites live in `app/build/`. They are plain `pwsh` scripts, not a test framework: each prints
 `PASS` / `FAIL` per check, ends with `pass=<n> fail=<n>`, and **exits 1** if anything failed.
 
 | Suite | Checks | What it covers |
@@ -65,6 +79,10 @@ Six PowerShell suites live in `app/build/`. They are plain `pwsh` scripts, not a
 | `test-tabselection.ps1` | 12 | Reproduces the detail pane's `CompositeCollection` tab strip off-screen: the blank-pane selection bug, and that a `ContentTemplate` on the strip blanks a fixed tab |
 | `test-search-dialog.ps1` | 11 | Loads the Advanced Search dialog off-screen: the saved-search **Pin** button renders and is labelled, stays disabled until a search is selected, pins and unpins on a real click with its label following, and is **collapsed** — not merely disabled — when there is no domain to pin against |
 | `test-paste-dialog.ps1` | 7 | Loads the paste dialog off-screen and checks the review grid binds and that an unsettled grid can't be committed |
+| `test-user-attributes.ps1` | 40 | `UserAttributeBuilder` and the three creation paths — mostly about what does **not** get written: a blank field must not write an empty attribute, what is typed beats a template default, and an employee ID is never inherited by a copy or baked into a template |
+| `test-editpane-race.ps1` | 21 | The edit pane's overlapping-load race, driven for real: two loads resolving out of order must not let a Save write one object's values onto another. Uses `FakeDirectoryService`, which **parks a load until the test releases it** |
+| `test-drain.ps1` | 19 | `PageDrain` — the paging loop behind every "read the whole list" call. Returns every page, never drops the last, refuses to truncate at its cap, and cannot spin on a repeated continuation link |
+| `test-silent-failures.ps1` | 28 | The 2.3.2 silent-failure rules: a cancelled scenario is not a success, and the structural remainder of the edit-pane and Graph fixes |
 
 Why so much of this is rendered rather than driven through view models: **a broken binding in WPF is
 silent.** Nothing throws — the control simply shows nothing, or shows while it should be hidden. Only putting
@@ -81,12 +99,35 @@ pwsh -NoProfile      -File ./app/build/test-favorites.ps1
 pwsh -NoProfile      -File ./app/build/test-paste-parser.ps1
 pwsh -NoProfile -STA -File ./app/build/test-tabselection.ps1
 pwsh -NoProfile -STA -File ./app/build/test-search-dialog.ps1
+pwsh -NoProfile      -File ./app/build/test-user-attributes.ps1
+pwsh -NoProfile      -File ./app/build/test-silent-failures.ps1
+pwsh -NoProfile      -File ./app/build/test-drain.ps1
+pwsh -NoProfile -STA -File ./app/build/test-tabselection.ps1
+pwsh -NoProfile -STA -File ./app/build/test-search-dialog.ps1
 pwsh -NoProfile -STA -File ./app/build/test-paste-dialog.ps1
+pwsh -NoProfile -STA -File ./app/build/test-editpane-race.ps1
 ```
+
+CI runs exactly this set, so a green local run and a green CI run mean the same thing.
+
+### Test doubles
+
+`app/test/UnifiedDirectoryManager.TestSupport` holds the stand-ins, in a **separate project** so nothing
+test-only ships in the executable. It builds into the same `debug\` folder, because that is where the suites
+load assemblies from — so `dotnet build` on *that* project builds the app too and is the one command CI runs.
+
+| Type | Purpose |
+|---|---|
+| `FakeDirectoryService` | The interesting one. `HoldLoads` parks a read until `ReleaseLoad`/`FailLoad` is called, which is what makes timing bugs testable — a real directory answers when it likes. It also records every `ApplyChangesAsync`, so a test can assert **which object was written to** |
+| `InertGraphService`, `InertExchangeService` | Every call throws; the sign-in flags read false. They exist only so a view model can be *constructed* without a tenant: the view models build child tabs in their constructors and those tabs read the sign-in flags immediately, so passing null crashes before a test starts |
+
+Every unstubbed member throws `NotSupportedException` on purpose. A test that wanders into one should fail
+loudly rather than quietly receive a default and assert something meaningless.
 
 Three things decide whether a suite can run at all:
 
-- **`-STA` on the three that render WPF** (`test-tabselection`, `test-search-dialog`, `test-paste-dialog`).
+- **`-STA` on the four that render WPF or drive view models** (`test-tabselection`, `test-search-dialog`,
+  `test-paste-dialog`, `test-editpane-race`).
   WPF requires a single-threaded apartment; run one of them with `-MTA` and it dies on the first window with
   *"The calling thread must be STA, because many UI components require this."* PowerShell 7 on Windows
   already defaults to STA, so passing `-STA` is belt-and-braces — but pass it, because the default is a host
