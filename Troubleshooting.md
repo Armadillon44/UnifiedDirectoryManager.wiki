@@ -166,6 +166,33 @@ specific Exchange error per group. Common causes: the group is **on-prem-synced*
 not in the cloud), EXO isn't connected/consented, or the identity couldn't be resolved. The log still records
 which groups **were** removed, with the SMTP needed to re-add them.
 
+## Settings and favourites
+
+**"The saved settings file could not be read, so this session is starting from defaults."**
+*(2.3.2.)* Shown at startup when `settings.json` could not be parsed. The unreadable file is **kept** as
+`settings.bad-1.json` in `%APPDATA%\UnifiedDirectoryManager\` rather than overwritten, so pinned
+favourites and saved connection details can usually be read out of it by hand. Numbered, so a second bad
+start cannot destroy the evidence from the first.
+
+Before 2.3.2 this happened without a word: the app started from defaults, which looks exactly like a first
+run, and the next save replaced the damaged file. Settings are now written to a temporary file and renamed
+into place, so a crash or a full disk cannot leave one half-written.
+
+## Group membership
+
+**Adding somebody who is already a member, or removing somebody who is not one.**
+*(2.3.2.)* Both succeed quietly. The change is handed to the domain controller rather than worked out
+first, and the directory saying "already there" or "not there" is treated as the job being done. Re-running
+a scenario that partly applied is therefore safe.
+
+If part of a batch genuinely fails — a permissions problem, say — the others still apply, and the message
+names how many succeeded alongside what did not.
+
+> **A note for anyone comparing against an older build.** Before 2.3.2, a removal whose distinguished name
+> differed only in **casing** from what AD stores would silently do nothing and report success. If you have
+> lists or scenarios built from CSVs, Entra's `onPremisesDistinguishedName`, or old exports, memberships
+> you believe were removed may still be in place. Worth spot-checking.
+
 ## Favourites
 
 **`0000208F: NameErr: DSID-…, problem 2006 (BAD_NAME) … best match of: 'fav:root'` in the status bar, and

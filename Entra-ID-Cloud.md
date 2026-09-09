@@ -220,6 +220,15 @@ is reported per group in the result afterwards.
 
 ## Entra Connect delta sync
 
+> *(2.3.2.)* The sync now gives up after **five minutes** and stops the helper process it started. It used
+> to wait indefinitely, so an unresponsive Connect server stalled New User, Copy User and Bulk Create until
+> the app was killed; Bulk Create's own **Cancel** can reach it now too.
+>
+> Either way the report says the sync **may already have started on the server** rather than calling it a
+> failure. `Start-ADSyncSyncCycle` only asks for a cycle to be queued and returns immediately, so a sync
+> can well be running by the time the app stops waiting. **Check Entra Connect before starting another
+> one.**
+
 **Tools ▸ Entra Connect Delta Sync…** runs `Start-ADSyncSyncCycle -PolicyType Delta` on your Entra Connect
 (Azure AD Connect) server via PowerShell remoting (WinRM). Enter the server (remembered for next time), then
 pick how to authenticate: **Use my current logged-in user**, **Specify credentials**, or **Use saved sync

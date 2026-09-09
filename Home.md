@@ -30,6 +30,33 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
+## What's in 2.3.2
+
+A **correctness release**. No new features: a full code review of the codebase confirmed 28 defects by
+hand, and this release closes 24 of them. Most were silent — an operation that reported success without
+doing the work, a list that stopped short and presented itself as complete, a session that outlived the
+administrator it belonged to.
+
+The ones most worth knowing about, because they change what you can trust:
+
+- **Group membership changes were not reliable.** Removing somebody could silently skip and still report
+  success when the distinguished name's casing differed from what AD stores, and one duplicate could
+  discard every other add in the same batch. Changes now go straight to the directory, which also makes
+  them safe to repeat.
+- **A cancelled scenario was recorded as a success**, and "remove all cloud groups" succeeded even when the
+  membership read had failed. A termination could report a clean finish over groups nobody had read.
+- **An Exchange Online session outlived the admin it belonged to.** Signing out and back in as a different
+  admin in the same tenant kept the first admin's session, so writes ran under their name in the audit log.
+- **A damaged settings file destroyed every pinned favourite.** It is now written atomically, and an
+  unreadable one is kept aside and reported instead of silently replaced.
+- **Hangs are bounded.** A hung Exchange call used to block every Exchange feature for the session, and the
+  Entra Connect sync had no time limit at all.
+
+Full detail is in the [release notes](../../releases/tag/v2.3.2). The four findings left unfixed are listed
+with reasons in `docs/code-review-2.3.1-findings.md` in the repository.
+
+The app now ships with **19 test suites and 942 assertions**, run by GitHub Actions on every push.
+
 ## Quick start
 
 1. Download the right `.exe` from the [latest release](../../releases/latest) and run it.
