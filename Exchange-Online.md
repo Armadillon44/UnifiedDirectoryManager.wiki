@@ -377,7 +377,7 @@ The full treatment — accepted formats, the review grid, what stops a commit, a
 ## Creating cloud groups
 
 *(New in 2.3.0.)* One dialog creates all four kinds of cloud group: right-click **Entra ID (cloud) ▸ Groups** or
-**Exchange Online ▸ Distribution groups** and choose **New cloud group…**, or use **File ▸ New Cloud Group…**
+**Exchange Online ▸ Distribution groups** and choose **New Cloud Group…**, or use **Action ▸ New ▸ Cloud Group…**
 while a cloud list is showing. The tree entry preselects the type that matches the node you clicked.
 
 **Which backend a kind goes to is not a preference — it is the only route that works:**

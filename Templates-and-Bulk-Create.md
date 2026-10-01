@@ -61,7 +61,7 @@ that template. Enter it per user on the **New User** wizard or **Copy user…** 
 
 ## Bulk Create Users
 
-**File ▸ Bulk Create Users…** (or the **Bulk Create…** toolbar button) provisions many users in one pass.
+**Action ▸ New ▸ Bulk Create Users…** (or the **Bulk Create Users…** toolbar button) provisions many users in one pass.
 Pick a batch **template** (it supplies target OU, UPN suffix, attribute/token defaults, and on-prem + cloud
 groups), then build the batch list two ways:
 

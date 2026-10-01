@@ -30,7 +30,31 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.2
+## What's in 2.3.3
+
+**The menus moved.** The menu bar is now **File / Action / View / Tools / Help**, laid out the way ADUC
+and every MMC snap-in lay one out — so if you know where something is in Active Directory Users and
+Computers, you know where it is here.
+
+The rule to carry: **File** is about the list you are looking at, **Action** is about the thing you
+have selected, **View** is about the tree, **Tools** is about finding things and about the app itself.
+**The Edit menu is gone** — everything that was in it is in **Action**, along with the creates that
+were in File and four things that were previously only on right-click.
+
+Also new: **keyboard shortcuts** (F5, Ctrl+F, Ctrl+N, F1, Del, Alt+Enter — the menus show them beside
+each item), a **customisable toolbar** (right-click it ▸ Customise Toolbar…), **Reset Password…** on
+the Action menu, and a **creation record that lists every attribute** the account was created with.
+
+Fixed: menus that opened in mirror image on machines with a pen digitizer; sixteen commands that used
+different words in different places (opening an object had four names, it is **Properties…**
+everywhere now); and commands that appeared in the menu bar twice while the cloud list's actions were
+in no menu at all.
+
+Full detail is in the [release notes](../../releases/tag/v2.3.3).
+
+The app ships with **22 test suites and 1,397 assertions**, run by GitHub Actions on every push.
+
+## What was in 2.3.2
 
 A **correctness release**. No new features: a full code review of the codebase confirmed 28 defects by
 hand, and this release closes 24 of them. Most were silent — an operation that reported success without
@@ -54,8 +78,6 @@ The ones most worth knowing about, because they change what you can trust:
 
 Full detail is in the [release notes](../../releases/tag/v2.3.2). The four findings left unfixed are listed
 with reasons in `docs/code-review-2.3.1-findings.md` in the repository.
-
-The app now ships with **19 test suites and 942 assertions**, run by GitHub Actions on every push.
 
 ## Quick start
 

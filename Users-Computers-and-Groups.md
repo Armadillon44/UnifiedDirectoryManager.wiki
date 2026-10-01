@@ -28,7 +28,7 @@ raw DNs.
 ### Create
 
 Right-click an OU, a container (groups are legal in `CN=Users` as well as in OUs) or the domain root and
-choose **New Group here…**, or use **File ▸ New Group…** and pick the OU with **Browse…**. The dialog takes:
+choose **New Group Here…**, or use **Action ▸ New ▸ Group…** and pick the OU with **Browse…**. The dialog takes:
 
 | Field | Notes |
 |---|---|
@@ -177,7 +177,7 @@ inheriting this one.
 
 ### Delete
 
-Select one **or many** groups and use **Edit ▸ Delete Selected…** or the row right-click. You get a
+Select one **or many** groups and use **Action ▸ Delete Selected…** or the row right-click. You get a
 confirmation listing exactly what will be removed. Deleting **more than one** object also makes you type the
 **number of objects** to confirm; deleting exactly one is a plain confirmation. This is a lighter guard than
 the OU delete, which makes you type a *random* string.
@@ -219,11 +219,11 @@ truncating.
   users and computers. Because the visible-column list is saved per profile, a column added in a new
   version won't appear until you tick it once in **Columns ▾**.
 - **Multi-select** feeds **Bulk Edit** and **Add to Groups**.
-- **Double-click a row** (or File ▸ Open Selected) to edit an object in its own window — multiple editor
+- **Double-click a row** (or **Action ▸ Properties…**, or **Alt+Enter**) to edit an object in its own window — multiple editor
   windows can be open at once.
 - **File ▸ Export List to CSV…** exports the current view (visible columns, current sort/filter). Export
   neutralizes spreadsheet formula-injection.
-- **Edit ▸ Delete Selected…** permanently deletes the selected object(s) after a confirmation that lists
+- **Action ▸ Delete Selected…** permanently deletes the selected object(s) after a confirmation that lists
   exactly what will be removed.
 
 The list refreshes automatically after edits (e.g. disabling a user immediately greys it).
@@ -281,7 +281,7 @@ unlock writes `lockoutTime = 0`. The new password is **never written to the log*
 
 ## Add selected to groups
 
-Select one or more objects and use **Edit ▸ Add Selected to Groups…** (or the toolbar button) to pick
+Select one or more objects and use **Action ▸ Add to Groups…** (or the toolbar button) to pick
 multiple groups and add every selected object to all of them in one confirmed batch, with a per-object
 result report.
 

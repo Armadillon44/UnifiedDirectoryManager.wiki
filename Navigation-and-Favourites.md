@@ -36,8 +36,8 @@ the Favourites row nor a pin already in it can be pinned again.
 
 ### Pinning a container
 
-Right-click the node in the tree and choose **Pin to Favourites**, which sits beside *Create OU here…*,
-*New Group here…* and *Properties*. The entry appears only on an on-prem OU, container or domain node, so
+Right-click the node in the tree and choose **Pin to Favourites**, which sits beside *New OU Here…*,
+*New Group Here…* and *Properties…*. The entry appears only on an on-prem OU, container or domain node, so
 you won't find it on a cloud node, on a *Loading…* placeholder, or on a favourite.
 
 Pinning the same container twice is a **no-op**, not a second row — the status bar says it's already pinned
@@ -45,7 +45,7 @@ and nothing changes.
 
 ### Pinning a saved search
 
-Open **Edit ▸ Advanced Search…**, pick a saved search in the **Saved search** bar at the top, and click
+Open **Tools ▸ Advanced Search…**, pick a saved search in the **Saved search** bar at the top, and click
 **Pin**. See [Advanced Search & Bulk Edit](Advanced-Search-and-Bulk-Edit) for the details, including why the
 button isn't offered at all until you've connected to a domain.
 

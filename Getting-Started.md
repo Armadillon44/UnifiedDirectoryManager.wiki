@@ -64,7 +64,7 @@ the domain they belong to — one list per domain, because a distinguished name 
 domain it came from. A pinned saved search stores only the search's **name**; the search itself stays in the
 `Searches` folder, which is why editing a saved search changes what its favourite does.
 
-Open logs from **File ▸ View Log File…** or **File ▸ Open Logs Folder**. View saved credentials with
+Open logs from **Help ▸ View Log File…** or **Help ▸ Open Logs Folder**. View saved credentials with
 `control /name Microsoft.CredentialManager`. Signing out of Entra ID deletes `graph-auth.bin`.
 
 ## Saved settings

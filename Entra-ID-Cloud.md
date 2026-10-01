@@ -37,7 +37,7 @@ A **group** gets **Members** instead — what is in it, rather than what it is i
 ## Creating a cloud group
 
 *(New in 2.3.0.)* Right-click **Entra ID (cloud) ▸ Groups** or **Exchange Online ▸ Distribution groups** in
-the tree and choose **New cloud group…**, or use **File ▸ New Cloud Group…**, which appears while a cloud
+the tree and choose **New Cloud Group…**, or use **Action ▸ New ▸ Cloud Group…**, which appears while a cloud
 list is in the pane. A cloud group has no container to be created in, which is why the entry hangs off the
 group **lists** rather than off a container node; the node you start from preselects the type — *Security*
 from the Entra Groups node, *Distribution list* from the Exchange one.

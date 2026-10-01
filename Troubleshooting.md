@@ -295,8 +295,8 @@ The suites that render WPF have to run on an STA thread. See
 
 ## Logs
 
-The rolling daily log is under `%APPDATA%\UnifiedDirectoryManager\Logs\` (open via **File ▸ View Log File…**
-or **File ▸ Open Logs Folder**). It captures connection attempts/outcomes, every write, warnings, and
+The rolling daily log is under `%APPDATA%\UnifiedDirectoryManager\Logs\` (open via **Help ▸ View Log File…**
+or **Help ▸ Open Logs Folder**). It captures connection attempts/outcomes, every write, warnings, and
 unhandled errors — the first place to look when something misbehaves. Passwords and TAPs are never logged.
 
 Exchange operations add their own trail: a partially resolved field (owner or recipient names the lookup

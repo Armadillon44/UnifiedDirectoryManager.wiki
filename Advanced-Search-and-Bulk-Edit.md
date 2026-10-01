@@ -58,7 +58,7 @@ you get a result summary listing which objects succeeded and which didn't, and w
 
 ## Add Selected to Groups
 
-For the common "add these people to these groups" task, **Edit ▸ Add Selected to Groups…** (or the toolbar
+For the common "add these people to these groups" task, **Action ▸ Add to Groups…** (or the toolbar
 button) lets you pick multiple groups and add every selected object to all of them in one confirmed batch,
 with a per-object result report.
 
