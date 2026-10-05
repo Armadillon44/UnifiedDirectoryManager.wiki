@@ -2,13 +2,21 @@
 
 ## Download & run
 
-1. Open the [latest release](../../releases/latest) and download the executable for your CPU:
-   - `UnifiedDirectoryManager-<version>-win-x64.exe` — 64-bit Intel/AMD (most PCs).
-   - `UnifiedDirectoryManager-<version>-win-arm64.exe` — ARM64 (Snapdragon / Surface Pro X).
-2. Put it anywhere and double-click it. It's **self-contained** — the .NET runtime is bundled, so no
-   install is required. Windows SmartScreen may prompt on first run of a newly-downloaded exe.
+Two ways, from the [latest release](../../releases/latest). Either way the .NET runtime is **bundled**,
+so there are no prerequisites to install first.
 
-There is **no installer needed**. The exe is portable; your data follows your Windows profile (below).
+**An MSI**, for a per-machine install that appears in Apps & Features *(since 2.3.2)*:
+
+- `UnifiedDirectoryManager-x64-<version>.msi` — 64-bit Intel/AMD (most PCs).
+- `UnifiedDirectoryManager-arm64-<version>.msi` — ARM64 (Snapdragon / Surface Pro X).
+
+**A single exe**, portable, nothing installed:
+
+- `UnifiedDirectoryManager-<version>-win-x64.exe`
+- `UnifiedDirectoryManager-<version>-win-arm64.exe`
+
+Put the exe anywhere and double-click it. Windows SmartScreen may prompt on first run of a
+newly-downloaded one. Your data follows your Windows profile either way (below).
 
 ## Connecting to a domain
 
@@ -42,6 +50,53 @@ Binds use Kerberos/NTLM with **signing & sealing** by default; LDAPS is availabl
 
 See [Users, Computers & Groups](Users-Computers-and-Groups) for the full tour, and
 [Navigation & Favourites](Navigation-and-Favourites) for the tree's roots and pinning.
+
+## Warning bars at startup
+
+The app does not block on either connection. It opens, then tells you what is not working, in a yellow
+bar under the toolbar:
+
+- **Not connected to on-prem Active Directory** — with a **Connect…** button. Cloud work stays
+  available meanwhile, which is the point of not blocking.
+- **The Entra ID sign-in is missing or has expired** *(new in 2.3.4)* — with a **Sign in…** button. See
+  [Entra ID (Cloud)](Entra-ID-Cloud#the-sign-in-is-checked-at-startup); it checks by actually asking
+  for a token, and it never opens a sign-in window by itself.
+
+Neither bar appears when there is nothing wrong, and the cloud one stays quiet on a machine where
+Entra ID was never configured at all.
+
+## Keyboard shortcuts
+
+*(New in 2.3.3.)* The menus show these beside the item, so you can learn them without being told.
+
+| Key | Does |
+|---|---|
+| **F5** | Refresh the list |
+| **Ctrl+F** | Advanced Search… |
+| **Ctrl+N** | New User… |
+| **F1** | The in-app guide |
+| **Del** | Delete the selected objects (with the usual confirmation) |
+| **Alt+Enter** | Properties of the selected object |
+
+**Del** and **Alt+Enter** act when the object list has focus — click a row first — which is how Explorer
+and ADUC behave. Delete deliberately does nothing while you are in the tree or typing in a box, so it
+cannot act on something you are not looking at. **Ctrl+N** and **Ctrl+F** do nothing in the cloud view,
+because they are on-prem operations.
+
+## The toolbar is yours
+
+*(New in 2.3.3.)* **Right-click the toolbar ▸ Customise Toolbar…**, or **View ▸ Customise
+Toolbar…**, to choose what is on it. Add items, arrange them with **Move up** / **Move down**, and add
+**— separator —** as often as you like to group things. **Reset to defaults** puts back the toolbar the
+app ships with. Nothing changes until you press **Save**.
+
+The layout is **per-user**, kept in `settings.json`, so it follows you between workstations.
+
+Everything on offer is also in the menus, so removing a button never removes the only way to do
+something — the build refuses to add a button that would break that. Items marked **(on-prem view)** or
+**(cloud view)** appear only in that view. You cannot remove the last button: an empty toolbar is
+stored the same way as “I have not customised anything”, so emptying it would just bring the default
+one back.
 
 ## Where your data lives
 

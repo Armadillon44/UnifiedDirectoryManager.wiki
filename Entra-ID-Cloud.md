@@ -4,6 +4,30 @@ For objects synced to **Entra ID (Microsoft 365)**, the app can manage the cloud
 on-prem object. Sign in to Entra via **File ▸ Settings ▸ Cloud** (interactive browser sign-in — a public
 client app registration, no client secret). The cloud layer uses the Microsoft Graph SDK.
 
+## The sign-in is checked at startup
+
+*(New in 2.3.4.)* When the app opens it checks whether the saved Entra ID sign-in still works, and
+shows a yellow bar with a **Sign in…** button if it does not. **Tools ▸ Sign in to Entra ID…** does
+the same thing deliberately.
+
+It checks by **actually asking for a token**, not by looking at whether a sign-in was once saved. The
+saved sign-in outlives the token it was saved with — `graph-auth.bin` stays on disk after the refresh
+token ages out (roughly 90 days idle), after consent is withdrawn, and after the account is disabled.
+Reporting from the saved record would say “signed in” for an account that stopped working months ago,
+and you would find out at the first cloud operation of the day instead.
+
+**It never opens a sign-in window by itself.** Opening the app to look up an on-prem user does not put
+a browser in front of you.
+
+Three things it deliberately does not do:
+
+- **Nothing at all if Entra ID was never set up on the machine.** No tenant, no warning.
+- **It does not say “signed out” when it could not tell.** If the token endpoint is unreachable, the
+  bar says the check could not be completed and quotes why — and offers **no** Sign in button, because
+  signing in cannot fix a network that is down.
+- **It does not hold up startup.** The check runs after the on-prem connection attempt, and a failure
+  inside the check never stops the app opening.
+
 ## Cloud tab
 
 On a synced user, computer or group, the **Cloud** tab resolves the Entra twin — a user by its UPN, a group

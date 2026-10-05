@@ -59,6 +59,40 @@ Employee ID is excluded for a reason of its own: **nothing can derive it**, and 
 that template. Enter it per user on the **New User** wizard or **Copy user…** instead — both have an
 **Employee ID** field.
 
+## Keeping a record of a creation
+
+*(2.3.3.)* The **Progress** pane on **New User** and **Copy user** has **Copy log** and **Save log…**
+beside it. Both produce the same text: a header naming what was done, to which account, by which
+directory account and when, then every progress line as it appeared, then the closing outcome.
+
+*(2.3.4.)* That record also lists **every attribute the account was created with**, by LDAP name,
+sorted, with the count:
+
+```
+✓ Created CN=Jane Doe,OU=Sales,DC=contoso,DC=net
+• Attributes set (7):
+    company                 Contoso
+    department              Sales
+    displayName             Jane Doe
+    mail                    jane.doe@contoso.net
+    proxyAddresses          SMTP:jane.doe@contoso.net
+    sAMAccountName          jdoe
+    userPrincipalName       jane.doe@contoso.net
+```
+
+LDAP names rather than friendly labels, because the record gets filed against a ticket and
+`sAMAccountName` is the name whoever picks it up can act on. They are recorded **after** the account is
+created: until then they are a proposal, not a record.
+
+**Save log…** defaults to the same folder scenario logs and deleted-group records go to
+(**Settings ▸ Logs**), named `new-user-<name>-<date>.log` or `copy-user-<name>-<date>.log`.
+
+> The record contains **no password and no Temporary Access Pass**. The password step says only that
+> it was set; the TAP step only that one was issued. That holds for the attribute list too — an
+> attribute whose name contains *password*, *pwd*, *secret* or *credential* is listed by name with its
+> value shown as `(not recorded)`. Nothing the app sets today goes near those words; the check exists
+> so that something added later cannot quietly start writing a credential to disk.
+
 ## Bulk Create Users
 
 **Action ▸ New ▸ Bulk Create Users…** (or the **Bulk Create Users…** toolbar button) provisions many users in one pass.

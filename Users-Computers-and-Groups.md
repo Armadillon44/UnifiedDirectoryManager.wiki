@@ -224,7 +224,10 @@ truncating.
 - **File ▸ Export List to CSV…** exports the current view (visible columns, current sort/filter). Export
   neutralizes spreadsheet formula-injection.
 - **Action ▸ Delete Selected…** permanently deletes the selected object(s) after a confirmation that lists
-  exactly what will be removed.
+  exactly what will be removed. **Del** does the same when the list has focus.
+
+If your domain has the AD Recycle Bin enabled, what you delete stays recoverable for a while and can be
+listed from **Tools ▸ Deleted Objects…** — see [Deleted Objects](Deleted-Objects).
 
 The list refreshes automatically after edits (e.g. disabling a user immediately greys it).
 
