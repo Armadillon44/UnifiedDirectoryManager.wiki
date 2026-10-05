@@ -30,7 +30,26 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.3
+## What's in 2.3.4
+
+**View the AD Recycle Bin.** **Tools ▸ Deleted Objects…** lists what has been deleted from the domain
+and is still recoverable — what it was called, which container it came out of, and when. Read-only for
+now. The line above the list tells you whether the Recycle Bin is enabled, whether you are looking at
+tombstones instead, or whether you simply are not allowed to read the container (a **Domain Admin**
+right by default) — because all three produce an empty list and mean entirely different things.
+
+**The cloud sign-in is checked at startup.** If the saved Entra ID sign-in has stopped working you are
+told when the app opens, not when the first cloud operation of the day fails. It checks by actually
+asking for a token rather than by looking at whether a sign-in was once saved — the saved one outlives
+the token it was saved with. It never opens a sign-in window by itself, says nothing at all if Entra ID
+was never configured on the machine, and does not claim you are signed out when it could not tell.
+
+**New User and Copy user record which attributes the account was created with**, by LDAP name, in the
+progress pane and the saved log. Passwords and Temporary Access Passes are still never written.
+
+Full detail is in the [release notes](../../releases/tag/v2.3.4).
+
+## What was in 2.3.3
 
 **The menus moved.** The menu bar is now **File / Action / View / Tools / Help**, laid out the way ADUC
 and every MMC snap-in lay one out — so if you know where something is in Active Directory Users and
@@ -52,7 +71,7 @@ in no menu at all.
 
 Full detail is in the [release notes](../../releases/tag/v2.3.3).
 
-The app ships with **22 test suites and 1,397 assertions**, run by GitHub Actions on every push.
+Every push is built and tested by GitHub Actions.
 
 ## What was in 2.3.2
 
