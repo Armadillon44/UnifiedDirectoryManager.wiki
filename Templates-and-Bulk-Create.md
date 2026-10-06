@@ -60,6 +60,33 @@ Employee ID is excluded for a reason of its own: **nothing can derive it**, and 
 that template. Enter it per user on the **New User** wizard or **Copy user…** instead — both have an
 **Employee ID** field.
 
+## Which template a window opens on
+
+*(2.3.5.)* The template editor has an **Open new users on** picker under the template list. Whatever is
+chosen there is where **New User**, **Bulk Create Users** and the **Copy user** naming picker land when
+they open. It saves as you choose it — no Save button for one dropdown.
+
+**“(No template — start from scratch)” can be the default**, for anyone whose work is mostly one-offs.
+
+| | When no default is set | When one is set |
+|---|---|---|
+| **New User** | first template by name | the default, from-scratch included |
+| **Bulk Create Users** | first template by name | the default, or the first template if the default is “no template” |
+| **Copy user** (naming) | **Standard User** | the default, from-scratch included |
+
+Three things worth knowing:
+
+- **It says where a window OPENS, not what it keeps.** Choosing something else in New User stays chosen;
+  the default is not re-imposed when the window reloads its template list on activation.
+- **Bulk Create always needs a template.** Every batch row builds from one and the CSV columns fill it
+  in, so there is nothing for a batch to build from scratch. It uses the first template by name instead
+  of selecting nothing and leaving the rows pointing at a template that is no longer shown.
+- **A deleted or renamed default falls back** to the first template by name, and the windows still open.
+  The setting itself is left alone rather than rewritten, so renaming a template and renaming it back
+  does not lose the default in between.
+
+Copy user's **Standard User** was hardcoded before this; it is now just the fallback when no default is
+set, so nothing changes for anyone who does not set one.
 ## Building a user without a template
 
 *(2.3.5.)* **No template — start from scratch** is the first entry in the New User template dropdown.
@@ -79,9 +106,9 @@ Three rules:
 - **The logon name stays derived.** `sAMAccountName` is not offered as an ad-hoc attribute. It is computed
   from the names, and setting it by hand would let the logon name disagree with the common name and UPN
   computed from those same names.
-- **Nothing is saved.** The entry is the *absence* of a template, not a hidden one, so it cannot be saved,
-  exported or edited by accident. Switching to it clears what the **template** supplied and leaves
-  everything you typed alone.
+- **Nothing is saved.** The entry is a choice, not a template, so it cannot be saved, exported or picked
+  up by the template store by accident. Switching to it clears what the **template** supplied and leaves
+  everything you typed alone. It can still be made the **default** — see above.
 
 ## Where the password and access pass end up
 
