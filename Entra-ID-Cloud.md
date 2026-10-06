@@ -242,6 +242,68 @@ is reported per group in the result afterwards.
 - **Remove selected** on the pane's **Members**, **Licenses** and **Member Of** tabs acts on the rows you
   have highlighted, one or several. *(Fixed in 2.3.0.)*
 
+## How long it keeps asking
+
+*(2.3.5.)* Creating a user on-prem and then using it in the cloud is a race against replication. Entra
+Connect has to sync the object, Entra has to make it visible to Graph, and Exchange Online has to provision
+a recipient for it. Until each of those finishes, the service answers "cannot find it", which means *not
+yet* rather than *never* — so the app keeps asking.
+
+**Settings ▸ Retries** sets how many attempts each service gets and how long to wait between them.
+
+| | Governs | Default | Range |
+|---|---|---|---|
+| **Entra ID** | cloud group adds, Temporary Access Pass | 10 attempts, 10 s apart | 5–50 attempts, 5–60 s |
+| **Exchange Online** | distribution group adds | 10 attempts, 10 s apart | 5–50 attempts, 5–60 s |
+
+**They are set separately on purpose.** A Graph failure comes back in well under a second, so an attempt
+costs little more than the wait itself. An Exchange call that *hangs* rather than answering costs the full
+90-second Exchange operation budget **before** the wait even starts — so the same numbers mean about ninety
+times as much wall-clock on the Exchange side. One knob for both would be too impatient for Exchange or
+needlessly slow for Entra.
+
+The page shows what the numbers cost **as you type them**, because "50 attempts, 60 seconds apart" is not
+something anyone can weigh up:
+
+```
+Entra ID (cloud groups, Temporary Access Pass)
+  Attempts [ 10 ]   waiting [ 10 ] seconds between them
+  → Up to 1 min 30 s of waiting per group. A Graph failure returns almost at once, so this is nearly all of it.
+
+Exchange Online (distribution groups)
+  Attempts [ 10 ]   waiting [ 10 ] seconds between them
+  → Up to 1 min 30 s of waiting per group, or 16 min 30 s if Exchange stops answering.
+```
+
+Three things worth knowing:
+
+- **The gap stops at a minute, not five.** At 50 attempts a five-minute gap is over four hours of waiting on
+  a single group. A minute keeps the worst case under an hour and still rides out the lag this exists for.
+- **An out-of-range number is clamped, not refused.** These live in `settings.json`, which a newer build or
+  a text editor may have put anything into; refusing to provision a user over a bad number would be the
+  worse failure. Zero means "never set" and clamps *up*, so an old settings file cannot silently switch
+  retries off.
+- **Changes apply to the next creation.** The settings are re-read per operation — no restart, and no need
+  to close the New User window.
+
+This only changes **how long** the app waits. It does not change **what** gets retried: still only the five
+wordings that mean "not visible yet" or "the tenant is busy". A permissions failure or a group that genuinely
+does not exist still fails on the first attempt. See
+[Troubleshooting](Troubleshooting#new-users-and-provisioning) for the list.
+
+### Cancel cloud steps
+
+*(2.3.5.)* **New User** and **Copy user** have a **Cancel cloud steps** button beside the progress pane,
+enabled only while cloud work is running. Without it a longer retry would be a trap rather than a setting:
+the only way out of a 50-attempt wait would be killing the app.
+
+It interrupts the **wait** as well as the attempts. A cancel that only took effect between attempts would
+leave you watching a full gap finish first, which does not read as cancelling.
+
+> **The account is not undone.** Cancelling reports what actually happened — the user exists, and any groups
+> added before the stop are still added. Finish the remaining groups from the user's **Cloud** tab
+> (**Member Of ▸ Add to groups…**); do not recreate the user.
+
 ## Entra Connect delta sync
 
 > *(2.3.2.)* The sync now gives up after **five minutes** and stops the helper process it started. It used

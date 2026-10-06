@@ -23,7 +23,8 @@ is a **single bucket** that spans all three directories at once:
 Search once; the picker classifies each result and applies it through the right backend at creation. Because
 cloud and Exchange groups need the user to exist first, selecting any of them makes the post-create Entra
 Connect sync mandatory (same as before). Exchange recipient provisioning for a brand-new user can lag a little
-behind the Entra sync, so a distribution-group add may occasionally need the **Retry cloud** step. ExOL
+behind the Entra sync, so a distribution-group add may occasionally need the **Retry cloud** step — or just
+the automatic catch-up retry, which is ten attempts ten seconds apart by default *(2.3.5)*. ExOL
 prerequisites apply to the Exchange groups — see [Exchange Online](Exchange-Online).
 
 ### Tokens
@@ -58,6 +59,44 @@ Employee ID is excluded for a reason of its own: **nothing can derive it**, and 
 **ticked by default**, so a copied employee ID would have been handed silently to every future hire made from
 that template. Enter it per user on the **New User** wizard or **Copy user…** instead — both have an
 **Employee ID** field.
+
+## Building a user without a template
+
+*(2.3.5.)* **No template — start from scratch** is the first entry in the New User template dropdown.
+Choosing it reveals a **Details (optional)** block — job title, department, company, office, telephone,
+description — plus **Add attribute…**, which reaches the rest of the attribute catalogue through the same
+control the template editor uses. Anything left blank is simply not written.
+
+New User used to *require* a template, and the requirement was narrower than it looked. The common name, the
+logon name, the display name and the UPN were always derived from the names you type; the template only
+layered defaults on top of that. A one-off account, a contractor, a service account that fits no template —
+all of them had to borrow someone else's.
+
+Three rules:
+
+- **What you type wins.** Typed values apply after the template's defaults, the same rule mail and UPN
+  already followed. With no template there is nothing to lose a fight with.
+- **The logon name stays derived.** `sAMAccountName` is not offered as an ad-hoc attribute. It is computed
+  from the names, and setting it by hand would let the logon name disagree with the common name and UPN
+  computed from those same names.
+- **Nothing is saved.** The entry is the *absence* of a template, not a hidden one, so it cannot be saved,
+  exported or edited by accident. Switching to it clears what the **template** supplied and leaves
+  everything you typed alone.
+
+## Where the password and access pass end up
+
+*(2.3.5.)* After a create, the **password** and the **Temporary Access Pass** appear in a highlighted panel
+directly above the progress pane on both **New User** and **Copy user**, each with its own **Copy** button.
+
+Both were already on the form — the password beside **Generate**, the pass under the TAP settings — but both
+sat in the left-hand scrollable column. With your eyes on the progress log, the two values that have to be
+captured before the window closes were off screen unless you knew to scroll for them. The panel is an
+*additional* copy; neither value moved.
+
+It appears only when there is something in it, and goes away with the form when you reset it.
+
+*(2.3.5.)* The **Progress** pane now spans the full width of the New User window instead of sharing a narrow
+column with the form. Copy user already did.
 
 ## Keeping a record of a creation
 

@@ -243,11 +243,18 @@ in the list so you can see which is which.
 **A new user was created but the group adds or the Temporary Access Pass failed.**
 *(New in 2.3.0.)* The three post-sync cloud steps — **Entra group adds**, **Exchange distribution group
 adds**, and **issuing a Temporary Access Pass** — now retry when the failure means *"the directory hasn't
-caught up yet"*. Up to **four retries, eight seconds apart, per item** (about half a minute per item, worst
-case), and each wait writes a line into the progress log:
-`… <group>: the directory hasn't caught up yet — retrying in 8s (1 of 4)`. The retry is per item, so one
+caught up yet"*. Each wait writes a line into the progress log:
+`… <group>: the directory hasn't caught up yet — retrying in 10s (1 of 10)`. The retry is per item, so one
 group exhausting its attempts doesn't stop the rest. It applies to **New User**, **Copy user** and **Bulk
 create**, because all three share the same provisioning steps.
+
+*(2.3.5.)* The default is **10 attempts, 10 seconds apart** — up from four attempts eight seconds apart,
+which was not enough for Exchange on a slow tenant. Both numbers are now set per service under
+**Settings ▸ Retries**; see [Entra ID (Cloud)](Entra-ID-Cloud#how-long-it-keeps-asking).
+
+*(2.3.5.)* **New User** and **Copy user** have a **Cancel cloud steps** button that works while the app is
+waiting, not only between attempts. Cancelling does **not** undo the account: the user exists and any groups
+already added stay added, so finish the rest from the user's **Cloud** tab rather than recreating anyone.
 
 **Exactly five failures are retried**, matched on the wording Microsoft returns:
 

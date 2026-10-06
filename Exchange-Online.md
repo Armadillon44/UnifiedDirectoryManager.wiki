@@ -463,7 +463,8 @@ routes: the unified group picker (**New User**, and a **template**), the members
 over from the source user, and the group names in a **Bulk Create** CSV — or, where the CSV names none, the
 selected template's. See [Templates & Bulk Create](Templates-and-Bulk-Create). *(New in 2.3.0.)* A brand-new user's
 Exchange recipient can lag the Entra sync, and those adds now **retry automatically** when the failure means
-"the directory hasn't caught up yet" — four retries, eight seconds apart, per group. A **permissions** failure
+"the directory hasn't caught up yet" — ten attempts, ten seconds apart by default, per group, and settable
+under **Settings ▸ Retries** *(2.3.5)*. A **permissions** failure
 is never retried: it is reported immediately, because a broad retry turns a real, permanent failure into a
 long wait ending in the same error.
 
