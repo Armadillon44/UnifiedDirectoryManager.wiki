@@ -30,7 +30,37 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.4
+## What's in 2.3.5
+
+**The cloud retries are yours to set.** Exchange Online answering “couldn't find object” for a
+just-created user was ruining new-user flows. The retry is now **10 attempts, 10 seconds apart** (it was
+4 at 8), and both numbers are editable under **Settings ▸ Retries** — 5–50 attempts, 5–60 seconds. Entra
+and Exchange are set **separately**, because a Graph failure returns in under a second while an Exchange
+call that hangs costs the full 90-second budget before the wait even starts. The page shows what the
+numbers cost in words as you type them. See
+[Entra ID (Cloud)](Entra-ID-Cloud#how-long-it-keeps-asking).
+
+**And a Cancel on New User and Copy user**, without which a longer retry is a trap rather than a setting.
+It interrupts the wait as well as the attempts, and it does not undo the account — it reports that the
+user exists and which groups were added before the stop.
+
+**New User can start from nothing.** “No template — start from scratch” is the first entry in the
+dropdown and reveals a Details block plus **Add attribute…** for the rest of the catalogue. The common
+name, logon name, display name and UPN were always derived from the names you type; the template only
+layered defaults on top, which is why requiring one was never really necessary.
+
+**You choose which template each window opens on.** An **Open new users on** picker in the template
+editor, honoured by New User, Bulk Create and the Copy user naming picker, saved as you choose it. “No
+template” can be the default too. See
+[Templates & Bulk Create](Templates-and-Bulk-Create#which-template-a-window-opens-on).
+
+**The password and access pass are where you are looking** — a highlighted panel directly above the
+progress pane, each with a Copy button. Both were already on the form, but in the left scrollable column,
+so with your eyes on the progress log they were off screen unless you knew to scroll. New User's progress
+pane now spans the window too, as Copy user's already did.
+
+Full detail is in the [release notes](../../releases/tag/v2.3.5).
+## What was in 2.3.4
 
 **View the AD Recycle Bin.** **Tools ▸ Deleted Objects…** lists what has been deleted from the domain
 and is still recoverable — what it was called, which container it came out of, and when. Read-only for
