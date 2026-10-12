@@ -30,7 +30,32 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.5
+## What's in 2.3.6
+
+Two fixes where the app disagreed with what you had selected.
+
+**Dragging a multi-selection moves all of it.** Selecting several objects and dragging them onto an OU
+moved exactly one — the row under the cursor. The drag read the selection once the pointer had moved far
+enough to start, and WPF had already collapsed it to the clicked row by then: a ListBox collapses on
+mouse-DOWN, unlike Explorer, which waits for mouse-up. The selection is now taken at the press.
+
+**Deleting an OU removes it from the tree.** The tree kept showing the deleted OU, and clicking it then
+asked the domain controller for a DN that no longer existed. The delete had been removing the node from
+the parent whose *DN matched* rather than from whatever was actually holding it, so when those differed
+it silently did nothing. An OU deleted from **advanced-search results** never refreshed the tree at all.
+Both now do.
+
+**And `NO_OBJECT` says what it means.** Instead of
+`0000208D: NameErr: DSID-0310028C, problem 2001 (NO_OBJECT) ...` you get “That object no longer exists in
+the directory — it may have been deleted or moved. Press F5 to refresh.” The directory's own text is kept
+underneath rather than replaced: the `DSID` is what Microsoft support asks for. Matched on the numeric
+problem code, so a non-English domain controller gets the same sentence.
+
+> A node can still go stale if the OU is deleted somewhere else — in ADUC, or by a colleague — while your
+> tree is open. Clicking it says the above; **F5** refreshes the tree.
+
+Full detail is in the [release notes](../../releases/tag/v2.3.6).
+## What was in 2.3.5
 
 **The cloud retries are yours to set.** Exchange Online answering “couldn't find object” for a
 just-created user was ruining new-user flows. The retry is now **10 attempts, 10 seconds apart** (it was
