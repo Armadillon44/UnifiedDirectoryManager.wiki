@@ -30,7 +30,23 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.6
+## What's in 2.3.7
+
+**Password options on the Account tab.** **Password never expires** and **User cannot change password**,
+as in ADUC, saved with the rest of the pane. They look alike and are stored in completely different places:
+
+- **Password never expires** is a flag in `userAccountControl`. Saving changes that one flag on the account's
+  current value, so a disable or smartcard requirement set elsewhere in the meantime survives.
+- **User cannot change password** is not a flag. Microsoft documents the matching `userAccountControl` bit as
+  not assignable by writing `userAccountControl` — it only reports a permission. The app writes the permission
+  itself, as ADUC does: a deny on the *Change Password* right for Everyone and SELF. It denies *change*, not
+  *reset*, so an administrator can still reset the password.
+
+If they cannot be read for an account, both boxes are disabled rather than shown unticked. See
+[Users, Computers & Groups](Users-Computers-and-Groups#password-options).
+
+Full detail is in the [release notes](../../releases/tag/v2.3.7).
+## What was in 2.3.6
 
 Two fixes where the app disagreed with what you had selected.
 
