@@ -276,6 +276,35 @@ The gesture is wired to **Members** only. **Member Of** does not respond to it.
 Single-valued attributes edit inline; multi-valued ones (e.g. `proxyAddresses`) open a values editor via
 **Edit…**. Read-only/system attributes are disabled. All edits across tabs are batched into one Save diff.
 
+### Password options
+
+*(2.3.7.)* The **Account** tab has **Password never expires** and **User cannot change password**, as in
+ADUC. They are saved with everything else when you click **Save**, and listed in the confirmation.
+
+They look alike and are stored in completely different places:
+
+| Option | Stored as |
+|---|---|
+| Password never expires | the `DONT_EXPIRE_PASSWORD` flag (`0x10000`) in `userAccountControl` |
+| User cannot change password | a **permission** on the account — deny ACEs for the *Change Password* right on **Everyone** and **SELF** |
+
+“User cannot change password” is **not a flag**. `userAccountControl` has a matching bit (`0x40`), but
+Microsoft documents it as not assignable by writing `userAccountControl` — it only reports the permission.
+A tool that wrote the bit would appear to work and change nothing. The app writes the permission itself,
+matching on the well-known SIDs rather than the names “Everyone” and “SELF”, which are localised on a
+non-English domain controller.
+
+- **Only the one flag changes.** “Password never expires” reads `userAccountControl` fresh when you save and
+  flips one bit. It does not write back the value from when the account was opened, so a disable or a
+  smartcard requirement set elsewhere in the meantime survives.
+- **It denies *Change* Password, not *Reset* Password.** You can still reset the password of an account that
+  is set to “cannot change” — change is what the user does with their old password; reset is what an
+  administrator does.
+- **If they cannot be read, they cannot be changed.** Both boxes are disabled with a red note rather than
+  shown unticked: unticked is a real value, and a failed read that looked like “no” would let a Save clear
+  a setting the account actually has. Reading the permission needs read access to the account's security
+  descriptor.
+
 ### Reset password / unlock
 
 Enter or **Generate** a new password (typed twice), optionally require a change at next logon and/or
