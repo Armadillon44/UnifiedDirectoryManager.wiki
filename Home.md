@@ -30,7 +30,17 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.7
+## What's in 2.3.8
+
+**Ctrl+C copies any list.** A group’s members, a user’s groups, direct reports, the object lists, search and
+picker results: click in the list and press Ctrl+C. Selected rows, or the whole list when nothing is selected,
+as a tab-separated table with a header row that pastes straight into Excel, Teams or an email. The columns
+match the screen and a filtered list copies what shows. The cloud object lists copy whole. See
+[Getting Started](Getting-Started).
+
+Full detail is in the [release notes](../../releases/tag/v2.3.8).
+
+## What was in 2.3.7
 
 **Password options on the Account tab.** **Password never expires** and **User cannot change password**,
 as in ADUC, saved with the rest of the pane. They look alike and are stored in completely different places:
