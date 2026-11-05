@@ -77,11 +77,14 @@ Entra ID was never configured at all.
 | **F1** | The in-app guide |
 | **Del** | Delete the selected objects (with the usual confirmation) |
 | **Alt+Enter** | Properties of the selected object |
+| **Ctrl+C** | Copy a list as a table *(2.3.8)* — see below |
 
 **Del** and **Alt+Enter** act when the object list has focus — click a row first — which is how Explorer
 and ADUC behave. Delete deliberately does nothing while you are in the tree or typing in a box, so it
 cannot act on something you are not looking at. **Ctrl+N** and **Ctrl+F** do nothing in the cloud view,
 because they are on-prem operations.
+
+*(2.3.8.)* **Ctrl+C copies any list** — a group’s members, a user’s groups, direct reports, the object lists, search and picker results. Click in the list first. It copies the selected rows, or the whole list when nothing is selected (**Ctrl+A** then **Ctrl+C** for everything), as tab-separated text with a header row, so it pastes as a table into Excel, Teams or an email. The columns are the ones the list is showing, in the order shown, and a filtered list copies what is on screen. The cloud object lists select one row at a time, so Ctrl+C there always copies the whole list.
 
 ## The toolbar is yours
 
