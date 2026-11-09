@@ -246,6 +246,43 @@ Dockable **Right (default)** or **Bottom** (toolbar toggle). Tabs adapt to the o
 
 **Every write is confirmed with a friendly-name diff** before committing.
 
+### Group changes wait for Save
+
+*(2.3.9.)* Adding and removing groups on **Member Of**, members on a group's **Members** tab, and **Direct
+reports** on the Organization tab no longer write straight away. They wait for **Save**, like every other edit,
+and the Save confirmation lists property changes and membership changes together.
+
+Until then the rows say what will happen: **Adding (unsaved)** in green italics, **Removing (unsaved)** in grey
+italics, with a **Pending** column that says it in words.
+
+- **Removing a row that is still "Adding"** just cancels the add.
+- **Adding a group that is "Removing"** takes the removal back.
+- **Reload** discards every pending change, properties included.
+
+This fixed a real loss: removing a user from a group used to write at once and then reload the whole pane,
+quietly throwing away any property you had changed but not yet saved. ADUC's Member Of tab has always waited
+for Apply; this matches it.
+
+When you click **Save**, properties are written first. If that fails, nothing else is attempted and every
+change stays on screen so you can fix the cause and try again. Membership changes are then written one at a
+time; if one is refused the rest still go through, and the error names the ones that did not.
+
+**Enable, Disable, Unlock, Reset password and Move** still act immediately, but no longer wipe what you have not
+saved — your edits and pending group changes stay on screen afterwards.
+
+### Unsaved changes are never discarded silently
+
+*(2.3.9.)* If you have unsaved changes and click a **different object** in the list, or **close** an editor
+window or the app, you are asked: **Save**, **Discard**, or **Cancel**. The prompt lists what is pending.
+
+- **Save** writes everything and carries on. If any part fails you stay on the object, where the failure is.
+- **Discard** throws the changes away and carries on.
+- **Cancel** (or Esc, or closing the prompt) keeps you where you were, with nothing lost.
+
+It does not ask when there is nothing to lose. Browsing to another OU, or the object moving out of the list,
+leaves the edits on screen in the pane rather than asking — nothing is lost by keeping them there. Moving, or
+running a scenario on, the object you are editing asks first too.
+
 ### Opening a member
 
 *(New in 2.3.0.)* **Double-click a member** on a group's **Members** tab to open that member's own
