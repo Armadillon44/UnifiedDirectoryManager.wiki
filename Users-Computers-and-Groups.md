@@ -283,6 +283,26 @@ It does not ask when there is nothing to lose. Browsing to another OU, or the ob
 leaves the edits on screen in the pane rather than asking — nothing is lost by keeping them there. Moving, or
 running a scenario on, the object you are editing asks first too.
 
+### You can see when it is working
+
+*(2.3.9.)* Cloud and Exchange changes take a few seconds each. With nothing on screen while they ran, the
+app looked hung. Now, while the properties pane is saving, loading, or running **Enable, Disable, Unlock,
+Reset password** or **Move**:
+
+- A **moving bar** appears under the buttons, with a line saying what it is doing. A save names each change
+  as it goes and counts them, for example *Removing from cloud group Sales-Team… (2 of 5)*.
+- The pane is **disabled** and shows a **busy cursor** until it finishes. A save reloads the object when it
+  is done, so anything typed meanwhile would be replaced; disabling the pane prevents that.
+
+The rest of the app stays usable. If you click another object while a save is still writing, the pane
+finishes the save first, then moves on. It does not ask about changes that are already being written.
+
+**Member Of** shows *Loading cloud groups…* for the few seconds a user's cloud groups take to arrive after
+the rest of the pane. Until it disappears, the list is missing those groups.
+
+An empty pane says *Select an object to view and edit its attributes* when nothing is selected, and
+*Loading…* while an object loads.
+
 ### Opening a member
 
 *(New in 2.3.0.)* **Double-click a member** on a group's **Members** tab to open that member's own
