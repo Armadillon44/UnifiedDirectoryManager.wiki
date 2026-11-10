@@ -30,7 +30,22 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## What's in 2.3.8
+## What's in 2.3.9
+
+**Group changes wait for Save.** Adding or removing groups, members or direct reports in the properties pane
+used to write at once and reload the pane, throwing away unsaved property edits. Now the rows are marked
+*Adding (unsaved)* or *Removing (unsaved)* and written together on **Save**. Clicking another object, or
+closing an editor window or the app, with unsaved changes asks **Save / Discard / Cancel** instead of
+discarding them. See [Group changes wait for Save](Users-Computers-and-Groups#group-changes-wait-for-save).
+
+**You can see when it is working.** While the pane saves, loads, or runs Enable, Disable, Unlock, Reset
+password or Move, a moving bar says what it is doing, for example *Removing from cloud group Sales-Team…
+(2 of 5)*, and the pane is disabled until it finishes. **Member Of** says when cloud groups are still loading.
+See [You can see when it is working](Users-Computers-and-Groups#you-can-see-when-it-is-working).
+
+Full detail is in the [release notes](../../releases/tag/v2.3.9).
+
+## What was in 2.3.8
 
 **Ctrl+C copies any list.** A group’s members, a user’s groups, direct reports, the object lists, search and
 picker results: click in the list and press Ctrl+C. Selected rows, or the whole list when nothing is selected,
