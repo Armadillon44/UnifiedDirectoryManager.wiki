@@ -21,9 +21,9 @@ raw DNs.
   random confirmation string exactly before it will proceed. Deletes the OU and everything inside it. A
   protected OU must have its protection cleared (in Properties) first.
 
-## Groups: create, modify, delete
+## Groups: create, rename, modify, delete
 
-*(New in 2.2.0.)*
+*(New in 2.2.0. Rename added in 2.3.10.)*
 
 ### Create
 
@@ -55,6 +55,57 @@ The **General** tab exposes **Group scope** and **Group type** as dropdowns plus
 picker. Changing **Global ↔ Domain local** directly is rejected up front with an explanation: Active
 Directory doesn't allow that conversion, and the group must go through Universal first. That check happens
 before the write rather than surfacing as a raw directory error.
+
+### Rename
+
+*(2.3.10.)* Select one group and use **Action ▸ Rename Group…**, **Rename…** on the row's right-click menu,
+or the **Rename…** button in the edit pane. Cloud groups have a **Rename…** button on their properties too.
+One dialog handles every kind of group and sends the change to whichever service owns it:
+
+| The group is | Renamed through | What changes |
+|---|---|---|
+| An Active Directory group, synced or not | Active Directory | **Group name** (the name in the tree), **pre-Windows 2000 name**, **display name** |
+| A synced group opened from the Entra ID or Exchange Online list | Active Directory: Microsoft 365 refuses changes to a synced group | The same three names |
+| An Entra security group | Microsoft Graph | Its name |
+| A Microsoft 365 group or Team | Microsoft Graph | Its name. The Team takes it too; the SharePoint site address does not change. |
+| A distribution list, mail-enabled security group or room list | Exchange Online | Its name and display name together, so the address book shows the new name |
+
+The pre-Windows 2000 name and display name follow the group name as you type, as ADUC does, until you edit
+one yourself. Members, permissions and the link to Microsoft 365 are unaffected: none of them depend on the
+name.
+
+**Changing the email address** is optional. Tick **Also change the email address** and the dialog suggests
+one built from the new name the same way the old address was built from the old name (spaces removed, or
+turned into dots or hyphens). The **old address is always kept as a secondary address**, so mail sent to it
+still arrives.
+
+**Before anything is written**, the dialog checks that what you typed is free:
+
+- the group name, among the objects in the same OU;
+- the pre-Windows 2000 name, in the domain;
+- the email address, in Active Directory, in Exchange Online, and in Microsoft 365. A clash with a
+  cloud-only object would otherwise be dropped by sync without an error anyone sees.
+
+It also lists every change and asks you to confirm.
+
+**Naming policies apply.** If your organization has a naming policy for Microsoft 365 groups, or a
+distribution group naming policy in Exchange, the service may add a prefix or suffix. The dialog shows the
+name the group actually ended up with, not the one you typed.
+
+**A synced group renamed in Active Directory** reaches Entra ID, Teams and Exchange Online at the next Entra
+Connect sync. When an Entra Connect server is set up (Settings ▸ Entra Connect), the dialog offers **Sync now**
+once the rename is done.
+
+**If a rename stops halfway.** An Active Directory group is renamed in two writes: one for the names and the
+address, then one for the name in the tree. If the second is refused, the dialog says the other names were
+changed and the name in the tree was not. **Rename** again finishes only what is left.
+
+Every rename is written to the log (**View ▸ View Log File…**) with the old and new values.
+
+**Templates and scenarios keep up.** They now find their groups by **GUID**, which never changes, rather than
+by DN, which changes whenever a group is renamed or moved, in this app or in ADUC. Older templates and
+scenarios get their GUIDs automatically when the app connects to Active Directory. A group that has since been
+deleted is reported, never quietly replaced by a different group that took its old name.
 
 ### Adding many members by pasting a list
 

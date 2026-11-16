@@ -27,6 +27,12 @@ behind the Entra sync, so a distribution-group add may occasionally need the **R
 the automatic catch-up retry, which is ten attempts ten seconds apart by default *(2.3.5)*. ExOL
 prerequisites apply to the Exchange groups — see [Exchange Online](Exchange-Online).
 
+*(2.3.10.)* **A template keeps its groups when they are renamed or moved.** On-prem groups are now found by
+their GUID, which never changes, instead of by their DN, which changes on every rename or move, whether done
+in this app or in ADUC. Templates saved by an older version get their GUIDs the next time the app connects to
+Active Directory. A group that has been deleted is reported, never swapped for a different group that took
+its old name. Scenarios work the same way. See [Rename](Users-Computers-and-Groups#rename).
+
 ### Tokens
 
 `{first} {last} {middle} {firstInitial} {lastInitial} {middleInitial} {initials} {sam} {upnSuffix}`

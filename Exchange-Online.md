@@ -216,6 +216,10 @@ on-prem, and External senders allowed. The *editable here* wording is the point 
 so double-click is given to the thing you activated the row for. The same editor opens from the **Members…**
 button in the properties pane header.
 
+*(2.3.10.)* The **Rename…** button beside it renames the group: its name and display name together, and
+optionally its primary address, keeping the old address as a secondary. A synced group is renamed in Active
+Directory instead. See [Rename](Users-Computers-and-Groups#rename).
+
 ### What you can edit
 
 *(New in 2.3.0.)* Three facts read when the pane opens decide what it offers: whether the group is **synced

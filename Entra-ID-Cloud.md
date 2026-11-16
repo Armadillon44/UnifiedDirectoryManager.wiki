@@ -194,6 +194,14 @@ tab:
 It is the same pane in two places: beside the Entra lists in the tree, and on the **Cloud** tab of a synced
 on-prem object once you press **Look up in Entra ID**.
 
+*(2.3.10.)* A group's pane beside the Entra lists has a **Rename…** button under its name. It renames a
+security group or a Microsoft 365 group (and its Team) through Graph; a distribution list or mail-enabled
+security group through Exchange Online; and a synced group in Active Directory, since Microsoft 365 refuses
+changes to a synced group. On the **Cloud** tab of an on-prem group the button is not shown: use **Rename…** in
+that group's own pane, which then shows the new name.
+In this list, a distribution list's or mail-enabled security group's name rows are read-only, because Graph
+cannot change those groups. See [Rename](Users-Computers-and-Groups#rename).
+
 ### Licenses
 
 Three columns — **License** (the product name, e.g. *Office 365 E3*), **SKU** (the native part number, e.g.
