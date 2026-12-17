@@ -287,6 +287,40 @@ groups** and the scenario runner — can be selected with the mouse and copied w
 scenario progress window also has a **Copy log** button that puts every line on the clipboard at once. Attach
 that text to the ticket instead of a screenshot.
 
+## Renaming users and groups
+
+*(2.3.10.)* Nothing here has been tried against a live domain controller or tenant yet, so these are what
+the research says to expect rather than what has been seen.
+
+**Microsoft 365 still shows the old name or address.** A synced user or group is renamed in AD, and Microsoft
+365 takes the change at the next Entra Connect sync, every 30 minutes by default. Press **Sync now** in the
+rename dialog when an Entra Connect server is set up (Settings ▸ Entra Connect). Entra Connect reads from a
+domain controller of its own choosing, so a sync started straight after the rename can miss it until
+replication catches up; run it again a few minutes later.
+
+**Everything changed except the user's sign-in name (UPN) in Microsoft 365.** For a licensed user, Entra
+Connect only syncs a UPN change when the tenant setting **SynchronizeUpnForManagedUsers** is on. The dialog
+warns about this when it changes a synced user's UPN. Ask whoever manages Entra Connect to check it.
+
+**The user got an `…onmicrosoft.com` sign-in name, or a number was added to it.** Either the UPN's domain is
+not verified in the tenant (for a synced user the dialog refuses an unverified domain, when it can read the
+tenant's domains), or
+a cloud-only object already held that UPN or address and sync set the value aside (*duplicate attribute
+resiliency*). The dialog checks Microsoft 365 and Exchange Online for clashes first, but only when someone is
+signed in to Entra ID, and mail contacts only when Exchange Online is connected. The conflict shows on the
+cloud user's `onPremisesProvisioningErrors`.
+
+**The Cloud or Exchange tab can't find a user just renamed.** It finds the user's cloud account by SID first,
+so it should. If it still can't, the user may not be synced at all; **Look up in Entra ID** says so.
+
+**"The other names were changed, but the … name in Active Directory was not."** The names, logon names and
+address went in as one write and succeeded; renaming the object in the tree was refused (most often a missing
+right to rename, or a name taken in the OU since the check). Fix the cause and press **Rename** again: only
+the remaining step runs.
+
+**A rename is refused with an access error.** Renaming needs the right to rename the object in its OU as well
+as write access to the attributes being changed; see [Security](Security#renaming).
+
 ## Building
 
 **`wpftmp` `CS2001` / `CS1504` errors.**

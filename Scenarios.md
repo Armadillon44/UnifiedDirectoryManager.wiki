@@ -17,7 +17,10 @@ matters and you want a consistent, logged result every time.
 
 **On-prem (AD):**
 - Enable / Disable / Unlock account
-- Remove from **all** groups, or add/remove specific groups
+- Remove from **all** groups, or add/remove specific groups. Each group is stored with its **GUID** as well
+  as its DN *(2.3.10)*, and a run finds it by the GUID, so a group renamed or moved (here or in ADUC) is still
+  the one acted on, and a deleted group fails the step by name instead of being swapped for whatever now has
+  its old name.
 - Set / clear an attribute, set description
 - Move to an OU
 
@@ -59,3 +62,7 @@ Removed distribution/mail-enabled groups record the SMTP identity a re-add needs
 Build and edit scenarios in the scenario editor: pick step types, configure each (target OU, attribute,
 forwarding target via a recipient picker, cloud/on-prem groups), and reorder. Scenarios are saved so you
 can rerun them consistently.
+
+*(2.3.10.)* Saved scenarios keep up with renames made in this app: a forwarding target follows a user's or
+distribution list's new primary address, and the group names shown for cloud groups follow theirs. Older
+scenarios get their group GUIDs the next time the app connects to Active Directory.

@@ -43,6 +43,22 @@
   their membership uses the **`Group.ReadWrite.All`** scope the app already requests — `Group.Create` is
   application-only and can't be requested as a delegated scope, so there is no narrower option.
 
+## Renaming
+
+*(2.3.10.)* Renaming changes identifying values, so it is worth knowing exactly what it writes and needs.
+
+- **Active Directory.** One modify of the changed attributes (`givenName`, `sn`, `displayName`, and when
+  asked `sAMAccountName`, `userPrincipalName`, `mail`, `proxyAddresses`, `mailNickname`), then a modify-DN
+  of the object in place for its `cn`. The operator needs write access to those attributes and the right to
+  rename the object in its OU. The SID and objectGUID never change, so group memberships, permissions, the
+  mailbox and licences carry over.
+- **Old addresses** are kept as aliases by default, so mail to them still arrives. Removing them is an explicit
+  choice with a warning, because mail sent to a removed address is rejected.
+- **Microsoft 365.** A group that is not synced is renamed through Graph (`Group.ReadWrite.All`, already
+  requested) or Exchange Online (the roles in the table below). The checks before a rename read the tenant's
+  verified domains through `Organization.Read.All`, also already requested. No new permission was added.
+- **Logged.** Every rename writes one log line with the old and new value of each name and address.
+
 ## Exchange Online
 
 The Entra permission is **`Exchange.Manage`** with admin consent (not `Exchange.ManageV2`). What that

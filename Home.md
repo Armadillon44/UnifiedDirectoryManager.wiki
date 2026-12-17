@@ -30,6 +30,23 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
+## On master, not yet released (to be 2.3.10)
+
+**Rename users and groups.** **Rename…** works on users and on every kind of group, from the Action menu,
+the right-click menu, the edit pane and the cloud panes. A group is renamed through whichever service owns
+it; a user is renamed in Active Directory, and its logon name and email address are separate options, each
+usable alone. Old addresses stay as aliases by default. Everything is checked for clashes first, and
+**Sync now** is offered afterwards. Templates and scenarios now find groups, and a template its default
+manager, by GUID, so renames and moves no longer break them. See
+[Rename (groups)](Users-Computers-and-Groups#rename) and [Renaming users](Users-Computers-and-Groups#renaming-users).
+
+**Every user form has the same fields.** New User, Copy User, a Bulk Create row and the template editor show
+the same details, and New User shows them with a template too. Bulk Create's **Add user…** no longer drops
+the details typed into it, and the **Other attributes** picker works. See
+[The same fields in every user form](Templates-and-Bulk-Create#the-same-fields-in-every-user-form).
+
+Not yet tried against a live domain controller or tenant.
+
 ## What's in 2.3.9
 
 **Group changes wait for Save.** Adding or removing groups, members or direct reports in the properties pane

@@ -15,7 +15,7 @@ app/
   build/publish.ps1                self-contained single-file publish for both architectures
   build/build-installer.ps1        optional MSI build (WiX v5)
   build/installer/                 Product.wxs + notice.rtf, the WiX sources
-  build/test-*.ps1                 the ten test suites (below)
+  build/test-*.ps1                 the test suites (below)
   test/UnifiedDirectoryManager.TestSupport/   test doubles; builds into debug\ alongside the app
   global.json                      the SDK pin
   nuget.config
@@ -41,7 +41,7 @@ dotnet run  --project src/UnifiedDirectoryManager                               
 ```
 
 Debug builds land in a top-level `./debug/` folder at the **repo root** (a short, easy-to-launch path, and
-the path four of the test suites load the assembly from). Release, publish and installer builds are
+the path the test suites load the assembly from). Release, publish and installer builds are
 unaffected by that redirect.
 
 ### WPF build gotchas
@@ -49,6 +49,14 @@ unaffected by that redirect.
 - If a build throws a `wpftmp` `CS2001`/`CS1504` (`.g.cs` not found / file locked), run
   `dotnet build-server shutdown` then rebuild (add `-nodeReuse:false`). Build-server nodes / the C# Dev Kit
   can hold `obj/` files. Cleaning `obj/` + `bin/` also helps.
+- **Build the way CI does**: `dotnet build app/test/UnifiedDirectoryManager.TestSupport/UnifiedDirectoryManager.TestSupport.csproj
+  -c Debug -warnaserror`. With `-warnaserror`, unreachable code (`CS0162`) and a field never assigned
+  (`CS0649`) are errors, which matters when you disable a branch by hand.
+- **Errors that are noise, not your change**: `BG1002`, `MC1000`, `CS2001`, and right after wiping `obj/`,
+  `CS0103`/`CS0117`/`CS0120`/`CS0305`/`CS5001`. They come from the editor's design-time builds racing the real
+  one over `obj/`. The reliable reset is `dotnet build-server shutdown`, delete `obj/` and `bin/` of both
+  projects, wait 15-20 seconds, `dotnet restore`, build again. Treat an error as real only when it names a
+  file you changed.
 - **The app locks its output while running.** A `dotnet build` with the app open compiles fine but **can't
   overwrite** `debug\UnifiedDirectoryManager.dll` / `.exe` — you'd keep running the old code. **Close the
   app before building for deploy**, then verify the deployed binary is fresh.
@@ -63,85 +71,142 @@ It exists because the suites are scripts somebody has to remember to run, and ev
 shipped and later fixed was a *silent* one — an operation that reported success without doing the work.
 That is precisely the class a forgotten suite fails to catch.
 
-Windows is not a preference here: the app targets `net10.0-windows`, and four suites render real WPF windows
-off-screen.
+Windows is not a preference here: the app targets `net10.0-windows`, and eleven suites run in a single-threaded
+apartment, most of them rendering real WPF windows off-screen.
 
 ## Test suites
 
-Ten PowerShell suites live in `app/build/`. They are plain `pwsh` scripts, not a test framework: each prints
-`PASS` / `FAIL` per check, ends with `pass=<n> fail=<n>`, and **exits 1** if anything failed.
+Twenty-seven PowerShell suites live in `app/build/`, 2,268 checks at the time of writing (December 2026).
+They are plain `pwsh` scripts, not a test framework: each prints `PASS` / `FAIL` per check, ends with
+`pass=<n> fail=<n>`, and **exits 1** if anything failed. Many are named after the code-review finding they
+pin (F1-F28; see `docs/code-review-2.3.1-findings.md`).
+
+**Without a window** (`pwsh -NoProfile -File`):
 
 | Suite | Checks | What it covers |
 |---|---|---|
-| `test-hostscript.ps1` | 247 | The Exchange PowerShell host script embedded in `ExchangeService.cs` — extracts the literal, parses it, and unit-tests the recipient projection, the create splat, and the distribution-group write path against stubs |
-| `test-favorites.ps1` | 86 | Pinned favourites: per-domain scoping, de-duplication, ordering, the settings round trip through `SettingsStore`, tree-row flags and glyphs |
-| `test-paste-parser.ps1` | 69 | `PastedMemberParser` — cleaning, shape detection, splitting one line into several people, the ladder and the rung rules, candidate labels |
-| `test-tabselection.ps1` | 12 | Reproduces the detail pane's `CompositeCollection` tab strip off-screen: the blank-pane selection bug, and that a `ContentTemplate` on the strip blanks a fixed tab |
-| `test-search-dialog.ps1` | 11 | Loads the Advanced Search dialog off-screen: the saved-search **Pin** button renders and is labelled, stays disabled until a search is selected, pins and unpins on a real click with its label following, and is **collapsed** — not merely disabled — when there is no domain to pin against |
-| `test-paste-dialog.ps1` | 7 | Loads the paste dialog off-screen and checks the review grid binds and that an unsettled grid can't be committed |
-| `test-user-attributes.ps1` | 40 | `UserAttributeBuilder` and the three creation paths — mostly about what does **not** get written: a blank field must not write an empty attribute, what is typed beats a template default, and an employee ID is never inherited by a copy or baked into a template |
-| `test-editpane-race.ps1` | 21 | The edit pane's overlapping-load race, driven for real: two loads resolving out of order must not let a Save write one object's values onto another. Uses `FakeDirectoryService`, which **parks a load until the test releases it** |
-| `test-drain.ps1` | 19 | `PageDrain` — the paging loop behind every "read the whole list" call. Returns every page, never drops the last, refuses to truncate at its cap, and cannot spin on a repeated continuation link |
-| `test-silent-failures.ps1` | 28 | The 2.3.2 silent-failure rules: a cancelled scenario is not a success, and the structural remainder of the edit-pane and Graph fixes |
+| `test-hostscript` | 263 | The Exchange Online host script embedded in `ExchangeService.cs`: parsed, and its projections and write paths unit-tested against stubs |
+| `test-user-attributes` | 150 | `UserAttributeBuilder`, the resolver behind New User, Copy User and Bulk Create: what is written, what is not, one token resolver for all three |
+| `test-directory-writes` | 129 | F5 and F10: membership writes are directed modifies with a per-member retry, and the Contact/User filters |
+| `test-favorites` | 113 | Pinned favourites: scoping, de-duplication, ordering, the settings round trip |
+| `test-creation-log` | 94 | The creation record New User and Copy User copy or save, and that it never contains a password or access pass |
+| `test-paste-parser` | 92 | `PastedMemberParser`: cleaning, shape detection, the resolution ladder |
+| `test-deleted-objects` | 91 | The Deleted Objects view (AD Recycle Bin) |
+| `test-newuser-sync` | 83 | F24: the post-create sync follows the ticked cloud groups |
+| `test-graph-identity` | 82 | F7: reconfiguring the tenant drops the previous tenant's sign-in |
+| `test-group-export` | 56 | Exporting group members to CSV, and appending to an export |
+| `test-csv-import` | 38 | F12: Bulk Create's CSV importer refuses read-only, multi-valued and DN columns |
+| `test-exchange-channel` | 32 | F1, F6, F14, F15: the Exchange channel's timeout, disconnect and session ownership, over a real `pwsh` pipe |
+| `test-silent-failures` | 28 | F2, F3, F4, F9: cancelled is not success, and Graph reads page instead of swallowing |
+| `test-entra-sync` | 27 | F22: the Entra Connect delta sync times out and can be cancelled, killing its helper |
+| `test-settings-store` | 23 | F8: a torn settings write no longer destroys the favourites |
+| `test-drain` | 19 | `PageDrain`, the paging loop behind every "read the whole list" call |
+
+**In a single-threaded apartment** (`pwsh -NoProfile -STA -File`), because they render WPF or drive view models
+whose continuations need a dispatcher:
+
+| Suite | Checks | What it covers |
+|---|---|---|
+| `test-ui-placement` | 315 | `docs/ui-placement-audit.md`: every action is where the audit put it, menus never repeat an accelerator |
+| `test-group-rename` | 184 | Renaming every kind of group, through the service that owns it; GUID-backed group references in templates and scenarios |
+| `test-user-rename` | 143 | Renaming users (names, logon names and the address independently); the GUID-backed default manager; finding a renamed user's cloud copy by SID |
+| `test-editpane-race` | 89 | F2: overlapping loads must not let a Save write one object's values onto another |
+| `test-busy-indicator` | 73 | The edit pane's busy bar and step messages, and the pane disabled while it reads or writes |
+| `test-user-forms` | 52 | The detail fields every user form shares (New User, Copy User, a Bulk Create row, the template editor) and what each writes |
+| `test-cloudpane-race` | 33 | F18, F19: the cloud pane's two staleness races |
+| `test-oupicker-alert` | 29 | F27, F28: the OU picker keeps its seeded selection; `Alert` with no window |
+| `test-tabselection` | 12 | The pane's tab strip (`CompositeCollection`) selection bug |
+| `test-search-dialog` | 11 | Advanced Search's saved-search Pin button renders and behaves |
+| `test-paste-dialog` | 7 | The paste dialog's review grid binds, and an unsettled grid cannot be committed |
 
 Why so much of this is rendered rather than driven through view models: **a broken binding in WPF is
-silent.** Nothing throws — the control simply shows nothing, or shows while it should be hidden. Only putting
-the window on screen (at `-10000,-10000`) and looking at the result catches it. The host-script suite exists
-for the mirror-image reason: `HostScript` is a raw string literal compiled into the app, so no compiler ever
+silent.** Nothing throws; the control simply shows nothing, or shows while it should be hidden. Only putting
+the window on screen (off to the side) and looking at the result catches it. The host-script suite exists for
+the mirror-image reason: `HostScript` is a raw string literal compiled into the app, so no compiler ever
 looks at it and a typo surfaces only at runtime, against a live tenant.
 
 ### Running them
 
 ```powershell
-# From the REPO ROOT, after a Debug build (dotnet build -c Debug, or just dotnet build)
-pwsh -NoProfile      -File ./app/build/test-hostscript.ps1
-pwsh -NoProfile      -File ./app/build/test-favorites.ps1
-pwsh -NoProfile      -File ./app/build/test-paste-parser.ps1
-pwsh -NoProfile -STA -File ./app/build/test-tabselection.ps1
-pwsh -NoProfile -STA -File ./app/build/test-search-dialog.ps1
-pwsh -NoProfile      -File ./app/build/test-user-attributes.ps1
-pwsh -NoProfile      -File ./app/build/test-silent-failures.ps1
-pwsh -NoProfile      -File ./app/build/test-drain.ps1
-pwsh -NoProfile -STA -File ./app/build/test-tabselection.ps1
-pwsh -NoProfile -STA -File ./app/build/test-search-dialog.ps1
-pwsh -NoProfile -STA -File ./app/build/test-paste-dialog.ps1
-pwsh -NoProfile -STA -File ./app/build/test-editpane-race.ps1
+# From the REPO ROOT, after building the way CI does:
+dotnet build app/test/UnifiedDirectoryManager.TestSupport/UnifiedDirectoryManager.TestSupport.csproj -c Debug -warnaserror
+
+$plain = 'test-favorites', 'test-paste-parser', 'test-hostscript', 'test-user-attributes', 'test-silent-failures',
+         'test-drain', 'test-settings-store', 'test-exchange-channel', 'test-directory-writes', 'test-csv-import',
+         'test-graph-identity', 'test-entra-sync', 'test-newuser-sync', 'test-creation-log', 'test-group-export',
+         'test-deleted-objects'
+$sta   = 'test-tabselection', 'test-paste-dialog', 'test-search-dialog', 'test-editpane-race', 'test-cloudpane-race',
+         'test-oupicker-alert', 'test-ui-placement', 'test-busy-indicator', 'test-group-rename', 'test-user-rename',
+         'test-user-forms'
+foreach ($s in $plain) { pwsh -NoProfile      -File "./app/build/$s.ps1" }
+foreach ($s in $sta)   { pwsh -NoProfile -STA -File "./app/build/$s.ps1" }
 ```
 
-CI runs exactly this set, so a green local run and a green CI run mean the same thing.
+CI runs exactly these two lists, taken from [`.github/workflows/build-and-test.yml`](../blob/master/.github/workflows/build-and-test.yml).
+**A new suite is not run anywhere until it is added to that file.**
 
 ### Test doubles
 
 `app/test/UnifiedDirectoryManager.TestSupport` holds the stand-ins, in a **separate project** so nothing
 test-only ships in the executable. It builds into the same `debug\` folder, because that is where the suites
-load assemblies from — so `dotnet build` on *that* project builds the app too and is the one command CI runs.
+load assemblies from, so `dotnet build` on *that* project builds the app too and is the one command CI runs.
 
 | Type | Purpose |
 |---|---|
-| `FakeDirectoryService` | The interesting one. `HoldLoads` parks a read until `ReleaseLoad`/`FailLoad` is called, which is what makes timing bugs testable — a real directory answers when it likes. It also records every `ApplyChangesAsync`, so a test can assert **which object was written to** |
-| `InertGraphService`, `InertExchangeService` | Every call throws; the sign-in flags read false. They exist only so a view model can be *constructed* without a tenant: the view models build child tabs in their constructors and those tabs read the sign-in flags immediately, so passing null crashes before a test starts |
-
-Every unstubbed member throws `NotSupportedException` on purpose. A test that wanders into one should fail
-loudly rather than quietly receive a default and assert something meaningless.
+| `FakeDirectoryService` | The directory, in memory. Records every `ApplyChangesAsync`, move and rename so a test asserts **what was written, to which object, in which order**. `HoldLoads` / `HoldWrites` park a read or write until the test releases it, which is what makes timing bugs testable; `HoldGuidLookups` does the same for GUID lookups. `FailWritesFor` / `FailRenamesFor` refuse chosen objects. `ObjectGuids`, `Sids`, `AddressOwners`, `UpnOwners`, `ExistingDns`, `ExistingSams` answer the uniqueness checks. `StoreWrites` (off by default) applies successful Set/Clear writes to the stored object, so a read-back sees them |
+| `InertGraphService`, `InertExchangeService`, `InertDialogService` | Let a view model be *constructed* without a tenant or a screen. Every member is virtual and throws by name unless overridden, so a test overrides the calls it exercises and anything it forgets fails loudly. Two deliberate exceptions: the Graph SID lookup answers "no match" (every user the edit pane opens is looked up by SID first), and the dialog service records confirmations and rename requests and answers them from settable properties |
+| `HoldableGraphService`, `HoldableExchangeService` | Park one read (a user's cloud groups, a mailbox) until released |
+| `RenameGraphService`, `RenameExchangeService` | The cloud half of a rename, in memory: groups and users by ID/UPN/SID, naming policies, address owners, recipient conflicts, verified domains, and the lookups the edit pane makes |
 
 Three things decide whether a suite can run at all:
 
-- **`-STA` on the four that render WPF or drive view models** (`test-tabselection`, `test-search-dialog`,
-  `test-paste-dialog`, `test-editpane-race`).
-  WPF requires a single-threaded apartment; run one of them with `-MTA` and it dies on the first window with
-  *"The calling thread must be STA, because many UI components require this."* PowerShell 7 on Windows
-  already defaults to STA, so passing `-STA` is belt-and-braces — but pass it, because the default is a host
-  setting and not a property of the script.
-- **A Debug build first** for `test-favorites`, `test-paste-parser`, `test-search-dialog` and
-  `test-paste-dialog` — all four load `debug\UnifiedDirectoryManager.dll` and stop with *"Build first"* or an
-  assembly-load error if it isn't there. `test-hostscript` reads `ExchangeService.cs` from source and
-  `test-tabselection` builds its own harness, so neither needs a build.
-- **The working directory, for the two dialog suites.** `test-search-dialog` and `test-paste-dialog` resolve
-  the assembly relative to the **current directory**, so run them from the repo root; the other four derive
-  their paths from the script's own location and run from anywhere.
+- **`-STA` on the second list.** WPF requires a single-threaded apartment; run one of them with `-MTA` and
+  it dies on the first window with *"The calling thread must be STA"*. PowerShell 7 on Windows already
+  defaults to STA, but pass it: the default is a host setting, not a property of the script.
+- **A Debug build first.** Almost every suite loads `debug\UnifiedDirectoryManager.dll` and the TestSupport
+  assembly and stops with *"Build first"* if they are missing. `test-hostscript` reads `ExchangeService.cs`
+  from source and `test-tabselection` builds its own harness.
+- **Run from the repo root.** A few suites resolve paths from the current directory.
 
-The suites clean up after themselves — the ones that need a store write into a fresh GUID-named folder under
-`%TEMP%` and delete it at the end, so none of them touch your `%APPDATA%` data.
+The suites clean up after themselves: the ones that need a store write into a fresh GUID-named folder under
+`%TEMP%` and delete it at the end. **A suite must never touch real user state** (`%APPDATA%` stores, the
+Entra sign-in record, the clipboard): an earlier suite deleted the developer's own Entra sign-in on every run
+for weeks before anyone noticed. Give every destructive path a seam a test can point elsewhere.
+
+### Writing a suite: what has cost time before
+
+- **Assert behaviour, not source text.** A check that greps the source for a pattern passed for weeks while
+  the feature it guarded was entirely broken. Drive the real object, or render the real window, and assert
+  what it does.
+- **Continuations need a dispatcher.** Set a `DispatcherSynchronizationContext` at the top, as the app has, and
+  wait for tasks with a helper that pumps the dispatcher and **never** blocks on an unfinished task: its
+  remainder needs the thread you would be blocking.
+- **PowerShell traps.** `-eq` and `-like` ignore case (use `-ceq` where case is the point: `SMTP:` versus
+  `smtp:`); variables are case-insensitive, and a parameter can shadow a script variable through dynamic
+  scoping (never name a helper's parameter `$s` in a suite that uses `$s`); typographic quotes in app messages
+  break `-like` patterns; `New-Object` returns a wrapped object that reflection's `Invoke` rejects (use
+  `[Type]::new()`); init-only properties are set by reflection or through a small `Add-Type` probe.
+
+### Mutation checks
+
+The busy indicator, group rename, user rename and the shared user forms were each checked by **mutation**: a
+throwaway script plants one deliberate bug at a time, rebuilds with `-warnaserror`, runs the suite that
+should catch it, and counts the mutation as caught only if the **failing check is the one named for it**.
+A failure elsewhere means the right check is missing. Group rename finished at 58 of 58 and user rename with
+the forms at 94 of 94.
+
+The scripts lived in session scratch folders and are not kept; this is the recipe:
+
+- Each mutation replaces an anchor that must occur **exactly once** in its file; check every anchor before
+  running anything.
+- Keep the original files **on disk** as well as in memory, so a run killed from outside can be restored.
+- A mutant that does not build is inconclusive, not caught. Disable a condition with
+  `&& string.Empty.Length > 0` rather than `if (false)` (`CS0162` under `-warnaserror`), and replace a
+  statement with `{ }` rather than a comment when a method must still return.
+- Build errors outside the mutated file are the WPF noise above: reset and retry. An error in the mutated
+  file is real.
+- Give each suite run a timeout: a hung suite is inconclusive, not caught.
+- After the run, confirm every file is restored, rebuild, and run the suites once more.
 
 ## Publish self-contained executables
 
@@ -157,7 +222,7 @@ needed on the target (Windows 10/11).
 
 ## Versioning
 
-The version is the csproj **`<Version>`** (currently `2.3.0`). It drives the assembly version, the in-app
+The version is the csproj **`<Version>`** (`2.3.9` at the time of writing). It drives the assembly version, the in-app
 **About** box, and the MSI's version. Bump it before publishing a release. (The native exe's Win32 version
 resource may read blank for single-file publishes — that's a known quirk; the About box reads the assembly
 version, which is correct.)
@@ -165,16 +230,22 @@ version, which is correct.)
 ## Cutting a release
 
 1. Bump `<Version>` in the csproj; commit.
-2. Run the test suites (above) against a Debug build; all six should end `fail=0`.
+2. Run the test suites (above) against a Debug build; every one should end `fail=0`. CI runs the same lists on
+   every push, so a green run on the release commit is the same check.
 3. `./build/publish.ps1` to produce both executables.
 4. Merge to `master` and tag `vX.Y.Z` (tags use a `v` prefix — `v2.2.0`, `v2.3.0`).
-5. Create the GitHub release from the tag and attach the executables, renamed per architecture, e.g.:
+5. Create the GitHub release from the tag and attach the executables, renamed per architecture, and the two
+   MSIs (see *Installer* below), e.g.:
    ```powershell
-   gh release create vX.Y.Z --title "vX.Y.Z - ..." --notes-file notes.md `
-     UnifiedDirectoryManager-X.Y.Z-win-x64.exe UnifiedDirectoryManager-X.Y.Z-win-arm64.exe
+   gh release create vX.Y.Z --title "vX.Y.Z — ..." --notes-file notes.md `
+     UnifiedDirectoryManager-X.Y.Z-win-x64.exe UnifiedDirectoryManager-X.Y.Z-win-arm64.exe `
+     UnifiedDirectoryManager-x64-X.Y.Z.msi UnifiedDirectoryManager-arm64-X.Y.Z.msi
    ```
    Both files publish as `UnifiedDirectoryManager.exe`, so the rename is what tells the two apart on the
    release page — and it's the name [Getting Started](Getting-Started) tells people to download.
+6. Update the landing page and the wiki. The root README's *On master, not yet released* block becomes the
+   release block, and the wiki Home's matching section becomes *What's in X.Y.Z*. Pages already tag each feature
+   with the version it was written for, *(X.Y.Z.)*; if the number changed, change those too.
 
 ## Installer (MSI) — optional
 
