@@ -76,7 +76,7 @@ apartment, most of them rendering real WPF windows off-screen.
 
 ## Test suites
 
-Twenty-seven PowerShell suites live in `app/build/`, 2,268 checks at the time of writing (December 2026).
+Twenty-seven PowerShell suites live in `app/build/`, 2,282 checks at the time of writing (December 2026).
 They are plain `pwsh` scripts, not a test framework: each prints `PASS` / `FAIL` per check, ends with
 `pass=<n> fail=<n>`, and **exits 1** if anything failed. Many are named after the code-review finding they
 pin (F1-F28; see `docs/code-review-2.3.1-findings.md`).
@@ -112,7 +112,7 @@ whose continuations need a dispatcher:
 | `test-user-rename` | 143 | Renaming users (names, logon names and the address independently); the GUID-backed default manager; finding a renamed user's cloud copy by SID |
 | `test-editpane-race` | 89 | F2: overlapping loads must not let a Save write one object's values onto another |
 | `test-busy-indicator` | 73 | The edit pane's busy bar and step messages, and the pane disabled while it reads or writes |
-| `test-user-forms` | 52 | The detail fields every user form shares (New User, Copy User, a Bulk Create row, the template editor) and what each writes |
+| `test-user-forms` | 66 | The detail fields every user form shares (New User, Copy User, a Bulk Create row, the template editor) and what each writes; the 20-character logon-name limit in all three creating forms |
 | `test-cloudpane-race` | 33 | F18, F19: the cloud pane's two staleness races |
 | `test-oupicker-alert` | 29 | F27, F28: the OU picker keeps its seeded selection; `Alert` with no window |
 | `test-tabselection` | 12 | The pane's tab strip (`CompositeCollection`) selection bug |
@@ -192,8 +192,8 @@ for weeks before anyone noticed. Give every destructive path a seam a test can p
 The busy indicator, group rename, user rename and the shared user forms were each checked by **mutation**: a
 throwaway script plants one deliberate bug at a time, rebuilds with `-warnaserror`, runs the suite that
 should catch it, and counts the mutation as caught only if the **failing check is the one named for it**.
-A failure elsewhere means the right check is missing. Group rename finished at 58 of 58 and user rename with
-the forms at 94 of 94.
+A failure elsewhere means the right check is missing. Group rename finished at 58 of 58, and user rename with
+the forms and the logon-name limit at 101 of 101.
 
 The scripts lived in session scratch folders and are not kept; this is the recipe:
 

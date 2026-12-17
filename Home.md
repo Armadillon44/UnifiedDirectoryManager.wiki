@@ -42,7 +42,8 @@ manager, by GUID, so renames and moves no longer break them. See
 
 **Every user form has the same fields.** New User, Copy User, a Bulk Create row and the template editor show
 the same details, and New User shows them with a template too. Bulk Create's **Add user…** no longer drops
-the details typed into it, and the **Other attributes** picker works. See
+the details typed into it, and the **Other attributes** picker works. A logon name over 20 characters is
+refused before creating, in all three forms. See
 [The same fields in every user form](Templates-and-Bulk-Create#the-same-fields-in-every-user-form).
 
 Not yet tried against a live domain controller or tenant.

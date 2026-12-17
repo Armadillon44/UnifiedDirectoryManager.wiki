@@ -114,6 +114,16 @@ fields, so they can't drift apart again. Before this, each form had its own subs
 The **Other attributes** picker also works now. Its value pointed at a property the attribute list doesn't
 have, so picking an attribute there could not set it.
 
+## Logon names are at most 20 characters
+
+*(2.3.10.)* A user's pre-Windows 2000 logon name can be at most 20 characters, and AD refuses a longer one only
+when the account is written. New User, Copy User and Bulk Create now refuse it first, with the same rule Rename
+uses. New User and Copy User show the problem under the logon-name box as soon as the name would be too long
+(`{first}.{last}` makes `christopher.vanderberg`, 22 characters, of an ordinary name). Type a shorter one in
+**Logon name override** (New User) or **Logon name** (Copy User). Bulk Create names the offending row; edit it,
+or give the CSV a shorter **Logon name (sAMAccountName)**. The name is refused rather than shortened, because the
+logon name also feeds the email address and UPN patterns, which a silent cut would change too.
+
 ## Building a user without a template
 
 *(2.3.5.)* **No template — start from scratch** is the first entry in the New User template dropdown. The
