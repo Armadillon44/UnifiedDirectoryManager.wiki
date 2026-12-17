@@ -30,7 +30,7 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
-## On master, not yet released (to be 2.3.10)
+## What's in 2.3.10
 
 **Rename users and groups.** **Rename…** works on users and on every kind of group, from the Action menu,
 the right-click menu, the edit pane and the cloud panes. A group is renamed through whichever service owns
@@ -46,9 +46,9 @@ the details typed into it, and the **Other attributes** picker works. A logon na
 refused before creating, in all three forms. See
 [The same fields in every user form](Templates-and-Bulk-Create#the-same-fields-in-every-user-form).
 
-Not yet tried against a live domain controller or tenant.
+Full detail is in the [release notes](../../releases/tag/v2.3.10).
 
-## What's in 2.3.9
+## What was in 2.3.9
 
 **Group changes wait for Save.** Adding or removing groups, members or direct reports in the properties pane
 used to write at once and reload the pane, throwing away unsaved property edits. Now the rows are marked
