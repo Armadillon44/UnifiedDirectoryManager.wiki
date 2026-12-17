@@ -276,9 +276,16 @@ wrong. A name you edit yourself stops following.
 
 ### Logon name and email, when you ask
 
-Tick **Also change the logon name and email** to change the pre-Windows 2000 logon name, the user logon
-name (UPN) and the primary email address, each suggested from the new name. Type a logon name of your own and
-the UPN and address follow what you typed.
+Two options, each usable on its own:
+
+- **Change the logon name** changes the pre-Windows 2000 logon name and the user logon name (UPN), suggested
+  from the new name. Ticking it ticks **Change the email address** too, because Microsoft recommends changing
+  them together; untick that to keep the address.
+- **Change the email address** changes the primary address without touching the logon names, for example
+  after a name change where the user keeps signing in as before. The address is suggested from the new name.
+  If the sign-in name and the address were the same until now, the dialog notes that they won't be after.
+
+Type a logon name of your own and the UPN and address follow what you typed.
 
 | The address list after the rename | |
 |---|---|
