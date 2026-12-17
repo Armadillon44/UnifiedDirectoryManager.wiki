@@ -5,9 +5,13 @@
 Create / save / recall / edit / delete templates (the **Templates…** button or from within the New User
 wizard). A template stores:
 
-- a target **OU**, a **UPN suffix**, and a **country** (pick by friendly name; stores `co`, `c`, and
-  `countryCode` together),
-- **attribute defaults** with **tokens**, and
+- a target **OU** and a **UPN suffix**,
+- the **logon name**, **display name**, **email**, **UPN** and **proxy address** patterns, with **tokens**,
+- the **details** a new user gets: the same fields as New User and Copy User (job title, department, company,
+  office, telephone, description, street, city, state, ZIP, country), plus **Other attributes** for anything
+  else. The country is picked by friendly name and stored as `co`, `c` and `countryCode` together,
+- a default **manager**, kept by GUID as well as DN *(2.3.10.)*, so renaming or moving the manager does not
+  break the template, and
 - **groups** to add.
 
 ### Groups — one unified picker
@@ -93,12 +97,27 @@ Three things worth knowing:
 
 Copy user's **Standard User** was hardcoded before this; it is now just the fallback when no default is
 set, so nothing changes for anyone who does not set one.
+## The same fields in every user form
+
+*(2.3.10.)* **New User**, **Copy User**, a **Bulk Create** row and the **template editor** all show the same
+details: job title, department, company, office, telephone, description, street, city, state, ZIP and
+country, with **Add attribute…** for anything else in the attribute catalogue. It is one shared set of
+fields, so they can't drift apart again. Before this, each form had its own subset.
+
+| Form | What changed |
+|---|---|
+| **New User** | The details are shown whichever template is chosen, filled in from the template, and editable. They were hidden once a template was picked. A field you clear stays empty rather than the template's value coming back unseen, and switching template replaces only what you haven't typed over. A **Display name** box follows the template's pattern until you edit it. |
+| **Copy User** | Company is copied too. Telephone and description start empty: like the employee ID, they belong to the person. The naming template's **proxy addresses** are suggested and written; Copy User used to write none. |
+| **Bulk Create** | What is typed in **Add user…** goes into the row; a job title or department typed there used to be dropped. Reopening a row shows its CSV values in the matching fields and anything else as **Other attributes** rows. |
+| **Template editor** | The logon name and display name patterns have their own boxes, and the details are the shared fields. The template's own description is labelled **Template description**. |
+
+The **Other attributes** picker also works now. Its value pointed at a property the attribute list doesn't
+have, so picking an attribute there could not set it.
+
 ## Building a user without a template
 
-*(2.3.5.)* **No template — start from scratch** is the first entry in the New User template dropdown.
-Choosing it reveals a **Details (optional)** block — job title, department, company, office, telephone,
-description — plus **Add attribute…**, which reaches the rest of the attribute catalogue through the same
-control the template editor uses. Anything left blank is simply not written.
+*(2.3.5.)* **No template — start from scratch** is the first entry in the New User template dropdown. The
+details (above) start empty then, and anything left blank is simply not written.
 
 New User used to *require* a template, and the requirement was narrower than it looked. The common name, the
 logon name, the display name and the UPN were always derived from the names you type; the template only
@@ -174,7 +193,8 @@ groups), then build the batch list two ways:
 - **Add user…** opens the **standard New User form** (in capture mode) so you configure each user with the
   exact fields you'd use to create one — per-user OU, manager, proxies, on-prem + cloud groups, and a
   per-user Temporary Access Pass. **Add to batch** validates and queues them (it doesn't create the account
-  yet; the password and Entra-sync sections are hidden — the batch handles both).
+  yet; the password and Entra-sync sections are hidden — the batch handles both). Its details go into the
+  row too *(2.3.10.)*.
 - **Import CSV…** adds rows in bulk (columns below).
 
 The list is read-only; **double-click a row or click Edit** to reopen it in the New User form, or **✕** to
@@ -205,3 +225,5 @@ Header names, case-insensitive; unrecognized headers map to attributes by friend
 `Cloud groups` (`;`-separated names, resolved best-effort), `Issue TAP` (yes/true).
 
 Anything that can't be mapped or resolved is reported as an import warning rather than dropped.
+**Download CSV template** includes `Company`, `Office`, `Telephone number` and `Description` columns
+*(2.3.10.)*.

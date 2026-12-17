@@ -202,6 +202,10 @@ that group's own pane, which then shows the new name.
 In this list, a distribution list's or mail-enabled security group's name rows are read-only, because Graph
 cannot change those groups. See [Rename](Users-Computers-and-Groups#rename).
 
+A **synced user** in the Entra list has a **Rename…** button too. Its names are mastered in Active
+Directory, so the dialog finds the user's AD account by its SID and renames it there; a cloud-only user has no
+**Rename…**. See [Renaming users](Users-Computers-and-Groups#renaming-users).
+
 ### Licenses
 
 Three columns — **License** (the product name, e.g. *Office 365 E3*), **SKU** (the native part number, e.g.

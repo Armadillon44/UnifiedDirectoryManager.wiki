@@ -58,7 +58,7 @@ before the write rather than surfacing as a raw directory error.
 
 ### Rename
 
-*(2.3.10.)* Select one group and use **Action ▸ Rename Group…**, **Rename…** on the row's right-click menu,
+*(2.3.10.)* Select one group and use **Action ▸ Rename…**, **Rename…** on the row's right-click menu,
 or the **Rename…** button in the edit pane. Cloud groups have a **Rename…** button on their properties too.
 One dialog handles every kind of group and sends the change to whichever service owns it:
 
@@ -258,6 +258,69 @@ Two safeguards worth knowing about:
 Large groups are read correctly: Active Directory returns at most ~1500 values per attribute read and
 renames the property (`member;range=0-1499`), so membership is walked range by range rather than silently
 truncating.
+
+## Renaming users
+
+*(2.3.10.)* Select one user and use **Action ▸ Rename…**, **Rename…** on the row's right-click menu, or the
+**Rename…** button in the edit pane. A synced user in the Entra ID list, and a mailbox in the Exchange Online
+list, have a **Rename…** button too: every name of a synced user is mastered in Active Directory, so the
+dialog follows the user there by its SID. A cloud-only user can't be renamed here.
+
+### Names only, by default
+
+The dialog changes the **first name**, **last name**, **full name** (the name in the tree) and **display
+name**. The user notices nothing: they sign in and receive mail as before. The full and display name follow
+the first and last name as you type, using the naming convention the user was made with. The dialog picks
+the template whose logon-name pattern gives the user's current logon name; choose another if it guessed
+wrong. A name you edit yourself stops following.
+
+### Logon name and email, when you ask
+
+Tick **Also change the logon name and email** to change the pre-Windows 2000 logon name, the user logon
+name (UPN) and the primary email address, each suggested from the new name. Type a logon name of your own and
+the UPN and address follow what you typed.
+
+| The address list after the rename | |
+|---|---|
+| The new address | becomes the primary |
+| An alias made from the old name (`jane.doe@danner.com`) | gets a new-name twin at the same domain (`jane.smith@danner.com`) |
+| Each replaced address | kept as an alias while **Keep the old addresses as aliases** is ticked (the default); removed when it isn't, and mail sent to it is then rejected |
+| X500 addresses, aliases not made from the old name | left alone |
+
+A changed logon name **affects the user**: their OneDrive address changes (old links to it stop working),
+Office and Teams need them to sign out and back in, the Authenticator app may show a second account, and
+saved passwords, scripts or services that use the old name need the new one. The dialog says so, and
+suggests doing it outside working hours, as Microsoft does.
+
+### What is checked first
+
+Nothing is written until these pass:
+
+- the full name is free among the objects in the OU;
+- the pre-Windows 2000 logon name is free in the domain, and at most 20 characters (a user's limit);
+- the UPN is free in Active Directory and in Microsoft 365, and, for a synced user, its domain is one the
+  tenant has verified (otherwise Entra Connect gives the user an `@…onmicrosoft.com` name instead);
+- every new address is free in Active Directory, Microsoft 365 and Exchange Online. The user's own cloud copy
+  never counts as a clash.
+
+It also warns about a **home folder, profile path or logon script** named after the old logon name (AD
+renames none of them) and about an account that **a service runs as**. Then it lists every change and asks
+you to confirm.
+
+### How it is written
+
+Everything except the full name goes in **one** directory write, so if the domain controller refuses any of
+it, nothing changes. The full name follows as a second write; if that is refused, the dialog says the other
+names were changed and the full name was not, and **Rename** again finishes only what is left. Templates that
+have the user as their default manager, and scenarios that forward mail to the user, are updated. **Sync now**
+is offered when an Entra Connect server is set up. Every rename is written to the log with the old and new
+values.
+
+### The cloud follows by SID
+
+The edit pane's **Cloud** tab, **Exchange** tab and cloud groups on **Member Of** now find the user's cloud
+account by its **SID** first and the UPN second. They keep working in the minutes before a new UPN reaches
+Microsoft 365, when a lookup by UPN would report the user as not there.
 
 ## The object list (center pane)
 

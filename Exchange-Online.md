@@ -144,6 +144,13 @@ So it is asked for, on one selected mailbox at a time. The button switches itsel
 screen, so it can't invite a second expensive read of the same mailbox. Performing a **mailbox action**
 rebuilds the pane and clears the figures — press it again if you still need them.
 
+### Rename
+
+*(2.3.10.)* A mailbox's pane has a **Rename…** button under its name. Every name and address of a synced
+mailbox is mastered in Active Directory, so the dialog follows the mailbox's user there by its SID and renames
+it in AD, optionally with a new logon name and primary address. See
+[Renaming users](Users-Computers-and-Groups#renaming-users).
+
 ## Mailbox actions
 
 The **Actions** tab appears on any mailbox. Nothing is fetched automatically — **Look up mailbox** is a
