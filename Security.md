@@ -21,6 +21,11 @@
   was applied — the attribute's friendly name and the **new** value (`Set "Department" = Finance`). It is a
   record of what was written, **not** a before/after diff: the prior value isn't captured, so the log won't
   tell you what to put back. A local audit trail under your profile, and no more than that.
+- **A log of a save does hold previous values** *(2.3.11.)*. It is a separate file, written only when the
+  operator ticks **Save a log of these changes**, wherever they choose. It names the object, the accounts that
+  saved it, and every old and new value, so treat it as you would the directory data in it. The value of any
+  attribute whose name marks it as secret (*password*, *pwd*, *secret*, *credential*, which covers LAPS) is
+  replaced with "(not recorded)", as in the creation record.
 - **No secret ever reaches a PowerShell command line.** Two different routes, for two different reasons:
   the **Exchange Online access token** is written to the hosted `pwsh` process's **stdin** (base64 JSON, on
   the connect message); the **Entra Connect delta sync** feeds its *script* over stdin but hands any supplied

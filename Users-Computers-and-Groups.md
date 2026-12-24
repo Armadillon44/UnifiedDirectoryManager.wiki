@@ -404,6 +404,60 @@ It does not ask when there is nothing to lose. Browsing to another OU, or the ob
 leaves the edits on screen in the pane rather than asking — nothing is lost by keeping them there. Moving, or
 running a scenario on, the object you are editing asks first too.
 
+### A log of the changes
+
+*(2.3.11.)* Every save dialog has a **Save a log of these changes** checkbox, unticked to begin with:
+
+- the **Save** confirmation in the edit pane and its pop-out windows,
+- the **Save / Discard / Cancel** prompt for unsaved changes,
+- the **Save** confirmation on a cloud object's properties.
+
+Tick it and, once you confirm, you choose where to save the file. It opens on the operation log folder
+(**Settings ▸ Logs**, or the standard one), next to scenario logs. The layout is the same as theirs:
+
+```
+Unified Directory Manager — Change Log
+================================================================
+Object   : Jane Doe (User)
+           CN=Jane Doe,OU=Staff,DC=contoso,DC=net
+Saved by : CONTOSO\admin (Active Directory)
+Saved at : 2026-12-24 10:05:20
+
+=== Properties ===
+    1. Changed Job title (title)
+         Before : Buyer
+         After  : Senior Buyer
+    2. Cleared Office (physicalDeliveryOfficeName)
+         Before : HQ
+         After  : (not set)
+
+=== Group memberships ===
+    3. Added to group Marketing (On-prem)
+         CN=Marketing,OU=Groups,DC=contoso,DC=net
+    4. ✗ FAILED — Remove from group All Staff (Exchange)
+         allstaff@contoso.com
+         Reason : …
+
+----------------------------------------------------------------
+Summary  : 3 succeeded, 1 failed.
+```
+
+- **Each change shows the value it replaced**, so the log also says how to put it back. Groups, members and
+  managers are given by name with their DN, address or ID. Dates and group types are written out in words.
+- **It records what happened, not what was asked for.** A refused change is listed as failed, with the
+  reason. If the properties are refused, the log is still written, and it lists the group changes that were
+  never attempted. It doesn't claim that nothing was saved in that case, because AD stores a few attributes
+  separately from the rest: reload the object to see its values.
+- **"Before" is what the app read when it loaded the object.** If someone changed the object elsewhere in the
+  meantime, that value is not the one shown.
+- **Password-type values are never written.** An attribute such as a LAPS password shows as "(not recorded)".
+
+If you close the file dialog, the app asks whether to save without a log. **Cancel** goes back with your
+changes still on screen and nothing saved. A log that can't be written is reported and never undoes a save.
+
+Enable, Disable, Unlock, Reset password, Move, Rename and Bulk Edit have their own confirmations and don't
+offer the log.
+
 ### You can see when it is working
 
 *(2.3.9.)* Cloud and Exchange changes take a few seconds each. With nothing on screen while they ran, the

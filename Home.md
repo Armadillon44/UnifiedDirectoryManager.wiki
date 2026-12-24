@@ -30,6 +30,12 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 - **[Building & Releasing](Building-and-Releasing)** — build from source, publish, cut a release.
 - **[Troubleshooting](Troubleshooting)** — common errors and fixes.
 
+## On master, not yet released (to be 2.3.11)
+
+**Keep a log of a save.** Every save dialog has a **Save a log of these changes** checkbox. Tick it and, once
+you confirm, you choose where to save a text file of each change, the value it replaced and whether it
+succeeded. See [A log of the changes](Users-Computers-and-Groups#a-log-of-the-changes).
+
 ## What's in 2.3.10
 
 **Rename users and groups.** **Rename…** works on users and on every kind of group, from the Action menu,

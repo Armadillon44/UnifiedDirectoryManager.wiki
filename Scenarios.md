@@ -57,6 +57,9 @@ step's concrete result, and — for group removals — the **names and identifie
 the record is **re-addable** later (to restore access, or to copy a set of memberships to another user).
 Removed distribution/mail-enabled groups record the SMTP identity a re-add needs.
 
+*(2.3.11.)* An ordinary save can leave the same kind of record, with previous values as well: see
+[A log of the changes](Users-Computers-and-Groups#a-log-of-the-changes).
+
 ## Editing scenarios
 
 Build and edit scenarios in the scenario editor: pick step types, configure each (target OU, attribute,
