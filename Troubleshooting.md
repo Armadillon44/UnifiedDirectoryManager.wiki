@@ -289,8 +289,8 @@ that text to the ticket instead of a screenshot.
 
 ## Renaming users and groups
 
-*(2.3.10.)* Nothing here has been tried against a live domain controller or tenant yet, so these are what
-the research says to expect rather than what has been seen.
+*(2.3.10.)* Rename has been tested successfully on a live domain. The problems below come from Microsoft's
+documentation, not from having been hit, so read them as what to check first.
 
 **Microsoft 365 still shows the old name or address.** A synced user or group is renamed in AD, and Microsoft
 365 takes the change at the next Entra Connect sync, every 30 minutes by default. Press **Sync now** in the
