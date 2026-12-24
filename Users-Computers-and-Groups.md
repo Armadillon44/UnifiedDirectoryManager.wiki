@@ -410,7 +410,8 @@ running a scenario on, the object you are editing asks first too.
 
 - the **Save** confirmation in the edit pane and its pop-out windows,
 - the **Save / Discard / Cancel** prompt for unsaved changes,
-- the **Save** confirmation on a cloud object's properties.
+- the **Save** confirmation on a cloud object's properties,
+- the confirmation of a [bulk edit](Advanced-Search-and-Bulk-Edit#bulk-edit).
 
 Tick it and, once you confirm, you choose where to save the file. It opens on the operation log folder
 (**Settings ▸ Logs**, or the standard one), next to scenario logs. The layout is the same as theirs:
@@ -455,8 +456,13 @@ Summary  : 3 succeeded, 1 failed.
 If you close the file dialog, the app asks whether to save without a log. **Cancel** goes back with your
 changes still on screen and nothing saved. A log that can't be written is reported and never undoes a save.
 
-Enable, Disable, Unlock, Reset password, Move, Rename and Bulk Edit have their own confirmations and don't
-offer the log.
+**In a bulk edit** the changes are listed once at the top, then each object has its own block with the values
+it had, and the summary counts objects. To say what was replaced, the app reads each object just before
+changing it, so a bulk edit with a log takes a little longer than one without. An object that already had the
+value, or was already in the group, says "No change needed". If an object can't be read first, it is still
+changed and its log says "(could not be read)".
+
+Enable, Disable, Unlock, Reset password, Move and Rename have their own confirmations and don't offer the log.
 
 ### You can see when it is working
 

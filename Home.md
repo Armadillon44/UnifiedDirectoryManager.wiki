@@ -32,7 +32,7 @@ Built with WPF on **.NET 10**; ships as a **self-contained single-file `.exe`** 
 
 ## On master, not yet released (to be 2.3.11)
 
-**Keep a log of a save.** Every save dialog has a **Save a log of these changes** checkbox. Tick it and, once
+**Keep a log of a save.** Every save dialog, **Bulk Edit** included, has a **Save a log of these changes** checkbox. Tick it and, once
 you confirm, you choose where to save a text file of each change, the value it replaced and whether it
 succeeded. See [A log of the changes](Users-Computers-and-Groups#a-log-of-the-changes).
 

@@ -56,6 +56,34 @@ one change set across every selected object:
 Bulk operations report **per-object success/failure** and **never abort the batch** on a single failure —
 you get a result summary listing which objects succeeded and which didn't, and why.
 
+### Keeping a log
+
+*(2.3.11.)* The confirmation has a **Save a log of these changes** checkbox. Tick it and you choose where to
+save a text file once you confirm. The changes are listed once at the top, then each object has its own block:
+
+```
+=== User: Ann Poe ===
+    CN=Ann Poe,OU=Staff,DC=contoso,DC=net
+    1. Changed Job title (title)
+         Before : Analyst
+         After  : Buyer
+    2. No change needed: already in group Sales
+         CN=Sales,OU=Groups,DC=contoso,DC=net
+
+=== User: Cal Ray ===
+    CN=Cal Ray,OU=Staff,DC=contoso,DC=net
+    1. ✗ FAILED — 2 changes, sent together
+         Reason : …
+         Not confirmed as written. Reload the object to see its current values.
+
+Summary  : 1 of 2 object(s) succeeded, 1 failed.
+```
+
+The results window tells you who failed; the log also tells you **what everyone had before**, which is what you
+need to undo a bulk edit. To know that, the app reads each object just before changing it, so an edit with a log
+takes a little longer. More on what the log says is under
+[A log of the changes](Users-Computers-and-Groups#a-log-of-the-changes).
+
 ## Add Selected to Groups
 
 For the common "add these people to these groups" task, **Action ▸ Add to Groups…** (or the toolbar
