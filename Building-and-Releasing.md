@@ -228,7 +228,7 @@ needed on the target (Windows 10/11).
 
 ## Versioning
 
-The version is the csproj **`<Version>`** (`2.3.10` at the time of writing). It drives the assembly version, the in-app
+The version is the csproj **`<Version>`** (`2.3.11` at the time of writing). It drives the assembly version, the in-app
 **About** box, and the MSI's version. Bump it before publishing a release. (The native exe's Win32 version
 resource may read blank for single-file publishes — that's a known quirk; the About box reads the assembly
 version, which is correct.)
